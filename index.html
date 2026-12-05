@@ -1,662 +1,1083 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AA Electronics — Invoice & Business Dashboard</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AA Electronics | Invoice &amp; Stock</title>
   <style>
     :root {
-      --primary: #0f4c81;
-      --primary-dark: #093256;
-      --accent: #0ea5e9;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --danger: #dc2626;
+      --navy: #13243a;
+      --blue: #1769aa;
+      --bg: #f3f6fa;
+      --line: #dce3eb;
+      --green: #16834a;
+      --red: #b73535;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; }
 
     body {
+      margin: 0;
+      font: 15px Arial, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      color: #1d2937;
     }
 
-    /* Login Screen */
-    #login-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .app {
+      max-width: 1200px;
+      margin: auto;
       padding: 16px;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
     }
 
-    .login-card {
-      background: var(--card);
-      width: 100%;
-      max-width: 380px;
-      padding: 28px;
-      border-radius: 14px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-    }
-
-    .login-card h1 {
-      font-size: 1.5rem;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-
-    .login-card p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 20px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: #334155;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    /* App Layout */
-    #app-screen {
-      display: none;
-      min-height: 100vh;
-    }
-
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+    .head {
+      background: #1769aa;
+      color: #ffffff;
+      padding: 18px 20px;
+      border-radius: 12px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      flex-wrap: wrap;
     }
 
-    .brand {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--primary);
+    .head h1 {
+      margin: 0;
+      font-size: 25px;
+      color: #ffffff;
     }
 
-    .brand span {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 400;
-      color: var(--muted);
+    .head small {
+      color: #ffffff;
     }
 
-    nav {
+    .tabs {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
+      overflow: auto;
+      margin: 14px 0;
+      padding-bottom: 4px;
     }
 
-    .tab-btn {
-      padding: 8px 14px;
+    .tabs button,
+    .btn {
+      border: 0;
       border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      font-weight: 600;
-      font-size: 0.88rem;
-      color: var(--muted);
+      padding: 10px 14px;
+      background: var(--blue);
+      color: #ffffff;
       cursor: pointer;
+      font-weight: 600;
     }
 
-    .tab-btn.active {
-      background: #e0f2fe;
-      color: var(--primary);
-      border-color: #bae6fd;
+    .tabs button {
+      background: #ffffff;
+      color: #1769aa;
+      border: 1px solid #1769aa;
+      white-space: nowrap;
     }
 
-    main {
-      max-width: 1050px;
-      margin: 24px auto;
-      padding: 0 16px 40px;
+    .tabs button.active {
+      background: #1769aa;
+      color: #ffffff;
+      border: 1px solid #1769aa;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .panel {
+      background: #ffffff;
+      border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(18, 36, 58, 0.04);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
+    .hidden {
+      display: none !important;
     }
 
-    .grid-3 {
+    .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
     }
 
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #526174;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5df;
+      border-radius: 7px;
+      font: inherit;
+      background: #ffffff;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin: 0 0 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 15px;
+      border-radius: 10px;
+      background: #eef5fb;
+    }
+
+    .stat span {
+      display: block;
+      color: #607187;
+      font-size: 13px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      margin-top: 7px;
+      color: var(--navy);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .btn.secondary { background: #52677d; }
+    .btn.green { background: var(--green); }
+    .btn.red { background: var(--red); }
+
     table {
       width: 100%;
       border-collapse: collapse;
       margin-top: 12px;
-      font-size: 0.9rem;
+      min-width: 620px;
     }
 
-    th, td {
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
+    th,
+    td {
       text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
     }
 
     th {
-      background: #f8fafc;
-      font-weight: 700;
-      color: #334155;
+      background: #f3f6fa;
+      color: #42536a;
+      font-size: 13px;
     }
 
-    .summary-box {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
+    .tablewrap {
+      overflow: auto;
     }
 
-    .summary-row {
+    .right {
+      text-align: right;
+    }
+
+    .muted {
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .invoice-top {
       display: flex;
       justify-content: space-between;
-      width: 260px;
-      font-size: 0.95rem;
-    }
-
-    .summary-total {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--primary);
-      border-top: 2px solid var(--border);
-      padding-top: 6px;
-    }
-
-    .actions-bar {
-      display: flex;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
     }
 
-    .tab-panel {
-      display: none;
+    .total {
+      font-size: 20px;
+      font-weight: bold;
+      text-align: right;
+      margin-top: 12px;
     }
 
-    .tab-panel.active {
+    .itemrow {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      margin: 8px 0;
+      align-items: end;
+    }
+
+    .itemrow button {
+      padding: 10px;
+      border: 0;
+      border-radius: 7px;
+      background: #fce8e8;
+      color: #a22;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    #dashboard:not(.hidden) {
+      min-height: 62vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 85% 15%, #2196f3 0%, #1769aa 42%, #0b355c 100%);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      padding: 34px 24px;
+      box-shadow: 0 14px 34px rgba(13, 36, 58, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .home-showcase {
+      width: 100%;
+      max-width: 1120px;
+      text-align: center;
+    }
+
+    .home-brand {
+      font-family: Algerian, "Copperplate Gothic Bold", fantasy;
+      font-size: clamp(34px, 6vw, 64px);
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      margin: 0 0 24px;
+      padding: 0;
+    }
+
+    .product-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+
+    .product-card {
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .product-card .img-box {
+      width: 100%;
+      height: 150px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .product-card h3 {
+      margin: 12px 0 4px;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .product-card span {
       display: block;
+      font-size: 13px;
+      color: #dceefa;
     }
 
-    /* Print Styles */
+    .foot {
+      text-align: center;
+      color: #718096;
+      font-size: 12px;
+      padding: 12px;
+    }
+
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 36, 58, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    #loginOverlay.hidden {
+      display: none !important;
+    }
+
+    .login-box {
+      background: #ffffff;
+      color: #13243a;
+      width: 100%;
+      max-width: 380px;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      border: 2px solid #1769aa;
+    }
+
+    .login-box h2 {
+      margin: 0 0 6px;
+      color: #1769aa;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .login-box p {
+      margin: 0 0 18px;
+      color: #526174;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .login-box .field {
+      margin-bottom: 12px;
+    }
+
+    .login-box .btn {
+      width: 100%;
+      padding: 11px;
+      font-size: 15px;
+    }
+
+    .login-err {
+      color: #b73535;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .invoice-watermark {
+      position: fixed;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-28deg);
+      font-size: 56pt;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: rgba(23, 105, 170, 0.085);
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
+    }
+
+    .invoice-glow-title {
+      display: inline-block;
+      font-weight: 800;
+      color: #1769aa;
+    }
+
+    @media (max-width: 900px) {
+      .product-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 9px; }
+      .panel { padding: 13px; }
+      .head h1 { font-size: 21px; }
+      .itemrow { grid-template-columns: 1fr 1fr; }
+      .itemrow .wide { grid-column: span 2; }
+      .itemrow button { grid-column: span 2; }
+      .product-gallery { grid-template-columns: 1fr; }
+    }
+
     @media print {
-      body {
-        background: #fff;
+      @page { size: A4; margin: 10mm; }
+      body { background: #ffffff !important; color: #111111 !important; }
+      .app > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; width: 100% !important; }
+      .invoice-watermark {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      #login-screen, header, .no-print {
-        display: none !important;
+      .signatures {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        margin-top: 36px;
       }
-      main {
-        margin: 0;
-        padding: 0;
-        max-width: 100%;
+      .signatures > div {
+        width: 42%;
+        text-align: center;
       }
-      .card {
-        border: none;
-        box-shadow: none;
-        padding: 0;
+      .line {
+        border-top: 1px solid #111111;
+        padding-top: 6px;
+        margin-top: 40px;
       }
     }
   </style>
 </head>
 <body>
-
-  <!-- Login Screen -->
-  <section id="login-screen">
-    <div class="login-card">
-      <h1>AA Electronics</h1>
-      <p>ড্যাশবোর্ড ও ইনভয়েস প্যানেলে লগইন করুন</p>
-      <form id="login-form">
-        <div class="form-group">
-          <label for="username">ইউজারনেম</label>
-          <input type="text" id="username" value="admin" required />
-        </div>
-        <div class="form-group">
-          <label for="password">পাসওয়ার্ড</label>
-          <input type="password" id="password" value="1234" required />
-        </div>
-        <button type="submit" class="btn btn-primary">লগইন করুন</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- Main Application -->
-  <div id="app-screen">
-    <header>
-      <div class="brand">
-        AA Electronics
-        <span>ইলেকট্রনিক্স ও হোম অ্যাপ্লায়েন্স ইনভয়েস সিস্টেম</span>
+  <div id="loginOverlay">
+    <form class="login-box" id="loginForm" onsubmit="return checkLogin(event)">
+      <h2>AA Electronics</h2>
+      <p>Enter ID and Password to continue</p>
+      <div class="field">
+        <label for="loginId">User ID</label>
+        <input id="loginId" autocomplete="username" placeholder="Enter User ID" required type="text" />
       </div>
-      <nav class="no-print">
-        <button class="tab-btn active" data-tab="invoice-tab">ইনভয়েস</button>
-        <button class="tab-btn" data-tab="expense-tab">খরচ হিসাব</button>
-        <button class="tab-btn" data-tab="items-tab">পণ্য তালিকা</button>
-        <button class="btn btn-outline" id="logout-btn">লগআউট</button>
-      </nav>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" autocomplete="current-password" placeholder="Enter Password" required type="password" />
+      </div>
+      <button class="btn" type="submit">Login</button>
+      <div class="login-err" id="loginErr"></div>
+    </form>
+  </div>
+
+  <div class="app">
+    <header class="head">
+      <div>
+        <h1>AA Electronics</h1>
+        <small>Invoice &amp; Stock Management System</small>
+      </div>
+      <div>
+        <small id="today"></small>
+      </div>
     </header>
 
-    <main>
-      <!-- Invoice Tab -->
-      <section id="invoice-tab" class="tab-panel active">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
-            <div>
-              <h2 style="color:var(--primary);">ক্যাশ মেমো / ইনভয়েস</h2>
-              <small style="color:var(--muted);">AA Electronics — প্রিন্ট অথবা সেভ করুন</small>
-            </div>
-            <div style="text-align:right; font-size:0.9rem;">
-              <div><strong>ইনভয়েস নং:</strong> <span id="inv-no">INV-1001</span></div>
-              <div><strong>তারিখ:</strong> <span id="inv-date"></span></div>
-            </div>
+    <nav class="tabs" id="tabs">
+      <button class="active" data-tab="dashboard">Homepage</button>
+      <button data-tab="customers">Customer List</button>
+      <button data-tab="products">Products / Stock</button>
+      <button data-tab="invoice">New Invoice</button>
+      <button data-tab="duePayments">Due Collection</button>
+      <button data-tab="purchases">Purchase Entry</button>
+      <button data-tab="expenses">Other Expenses</button>
+      <button data-tab="records">Sales Records</button>
+      <button data-tab="reports">Reports</button>
+      <button data-tab="balanceSheet">Balance Sheet</button>
+      <button data-tab="backup">Backup</button>
+    </nav>
+
+    <section class="page" id="dashboard">
+      <div class="home-showcase">
+        <h1 class="home-brand">AA ELECTRONICS</h1>
+        <div class="product-gallery">
+          <div class="product-card">
+            <div class="img-box">SMART TV &amp; METERS</div>
+            <h3>Smart TV &amp; Testing Meters</h3>
+            <span>QLED displays, digital multimeters &amp; cables</span>
           </div>
-
-          <div class="grid-2">
-            <div class="form-group">
-              <label for="cust-name">কাস্টমারের নাম</label>
-              <input type="text" id="cust-name" placeholder="যেমন: মো. করিম" />
-            </div>
-            <div class="form-group">
-              <label for="cust-phone">মোবাইল নম্বর</label>
-              <input type="text" id="cust-phone" placeholder="01XXXXXXXXX" />
-            </div>
+          <div class="product-card">
+            <div class="img-box">LIGHTING &amp; FANS</div>
+            <h3>Lighting, Fans &amp; Power Strips</h3>
+            <span>Energy-saving LED bulbs, smart fans &amp; sockets</span>
           </div>
-
-          <div class="grid-3 no-print">
-            <div class="form-group">
-              <label for="item-select">পণ্য নির্বাচন করুন</label>
-              <select id="item-select">
-                <option value="">-- কাস্টম পণ্য লিখুন --</option>
-                <option value="সিলিং ফ্যান|3400">সিলিং ফ্যান (৳৩,৪০০)</option>
-                <option value="রাইস কুকার|2650">রাইস কুকার (৳২,৬৫০)</option>
-                <option value="LED বাল্ব|180">LED বাল্ব (৳১৮০)</option>
-                <option value="আয়রন|1350">আয়রন (৳১,৩৫০)</option>
-                <option value="ব্লেন্ডার|2900">ব্লেন্ডার (৳২,৯০০)</option>
-                <option value="এসি (১.৫ টন)|62000">এসি ১.৫ টন (৳৬২,০০০)</option>
-                <option value="ফ্রিজ|36500">ফ্রিজ (৳৩৬,৫০০)</option>
-                <option value="স্মার্ট টিভি (৩২&quot;)|24500">স্মার্ট টিভি ৩২" (৳২৪,৫০০)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="item-name">পণ্যের নাম</label>
-              <input type="text" id="item-name" placeholder="পণ্যের নাম" />
-            </div>
-            <div class="form-group">
-              <label for="item-qty">পরিমাণ ও দাম (৳)</label>
-              <div style="display:flex; gap:8px;">
-                <input type="number" id="item-qty" value="1" min="1" placeholder="পরিমাণ" />
-                <input type="number" id="item-price" value="0" min="0" placeholder="দাম" />
-              </div>
-            </div>
+          <div class="product-card">
+            <div class="img-box">AIR CONDITIONERS</div>
+            <h3>Air Conditioners</h3>
+            <span>Split inverter ACs, remotes &amp; home cooling</span>
           </div>
-
-          <div class="no-print">
-            <button type="button" class="btn btn-accent" id="add-item-btn">+ পণ্য যোগ করুন</button>
-          </div>
-
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>পণ্যের বিবরণ</th>
-                <th>পরিমাণ</th>
-                <th>একক দাম (৳)</th>
-                <th>মোট (৳)</th>
-                <th class="no-print">অ্যাকশন</th>
-              </tr>
-            </thead>
-            <tbody id="invoice-rows"></tbody>
-          </table>
-
-          <div class="summary-box">
-            <div class="summary-row">
-              <span>সাব-টোটাল:</span>
-              <strong id="subtotal-val">৳0</strong>
-            </div>
-            <div class="summary-row">
-              <span>ডিসকাউন্ট (৳):</span>
-              <input type="number" id="discount-val" value="0" min="0" style="width:110px; padding:4px 8px;" />
-            </div>
-            <div class="summary-row summary-total">
-              <span>সর্বমোট পরিশোধযোগ্য:</span>
-              <span id="grand-total-val">৳0</span>
-            </div>
-          </div>
-
-          <div class="actions-bar no-print">
-            <button type="button" class="btn btn-success" id="print-btn">প্রিন্ট করুন</button>
-            <button type="button" class="btn btn-outline" id="clear-inv-btn">নতুন ইনভয়েস</button>
+          <div class="product-card">
+            <div class="img-box">STOCK &amp; INVOICES</div>
+            <h3>Fast Billing &amp; Stock</h3>
+            <span>Print invoices, track dues &amp; manage inventory</span>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Expense Tab -->
-      <section id="expense-tab" class="tab-panel">
-        <div class="card">
-          <h2 style="color:var(--primary); margin-bottom:14px;">দৈনিক খরচ হিসাব</h2>
-          <div class="grid-3">
-            <div class="form-group">
-              <label for="exp-title">খরচের বিবরণ</label>
-              <input type="text" id="exp-title" placeholder="যেমন: দোকান ভাড়া / পরিবহন" />
-            </div>
-            <div class="form-group">
-              <label for="exp-amount">টাকার পরিমাণ (৳)</label>
-              <input type="number" id="exp-amount" min="0" placeholder="0" />
-            </div>
-            <div class="form-group" style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn btn-accent" id="add-exp-btn" style="width:100%;">+ খরচ যোগ করুন</button>
-            </div>
-          </div>
+    <section class="page panel hidden" id="customers">
+      <h2>Customer List</h2>
+      <div class="grid">
+        <div class="field"><label for="custName">Customer Name</label><input id="custName" type="text" /></div>
+        <div class="field"><label for="custPhone">Phone</label><input id="custPhone" type="text" /></div>
+        <div class="field"><label for="custAddress">Address</label><input id="custAddress" type="text" /></div>
+        <div class="field"><label for="custDue">Opening Due</label><input id="custDue" type="number" value="0" /></div>
+      </div>
+      <div class="actions">
+        <button class="btn green" onclick="addCustomer()">Save Customer</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Phone</th><th>Address</th><th class="right">Due</th><th>Action</th></tr>
+          </thead>
+          <tbody id="custTable"></tbody>
+        </table>
+      </div>
+    </section>
 
-          <table>
-            <thead>
-              <tr>
-                <th>বিবরণ</th>
-                <th>পরিমাণ (৳)</th>
-                <th>মুছুন</th>
-              </tr>
-            </thead>
-            <tbody id="expense-rows"></tbody>
-          </table>
-          <div class="summary-box">
-            <div class="summary-row summary-total">
-              <span>মোট খরচ:</span>
-              <span id="total-expense-val">৳0</span>
-            </div>
-          </div>
+    <section class="page panel hidden" id="products">
+      <h2>Products / Stock</h2>
+      <div class="grid">
+        <div class="field"><label for="prodName">Product Name</label><input id="prodName" type="text" /></div>
+        <div class="field"><label for="prodPrice">Unit Price</label><input id="prodPrice" type="number" value="0" /></div>
+        <div class="field"><label for="prodStock">Stock Qty</label><input id="prodStock" type="number" value="0" /></div>
+      </div>
+      <div class="actions">
+        <button class="btn green" onclick="addProduct()">Save Product</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Product</th><th class="right">Price</th><th class="right">Stock</th><th>Action</th></tr>
+          </thead>
+          <tbody id="prodTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="page panel hidden" id="invoice">
+      <h2>New Invoice</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="invCustomer">Customer</label>
+          <select id="invCustomer"></select>
         </div>
-      </section>
-
-      <!-- Items Tab -->
-      <section id="items-tab" class="tab-panel">
-        <div class="card">
-          <h2 style="color:var(--primary); margin-bottom:8px;">স্টক ও পণ্য পরিচিতি</h2>
-          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
-            ইনভয়েসে দ্রুত ব্যবহারের জন্য সাধারণ ইলেকট্রনিক্স ও হোম অ্যাপ্লায়েন্স পণ্যের তালিকা।
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>পণ্য</th>
-                <th>ক্যাটাগরি</th>
-                <th>ডিফল্ট মূল্য (৳)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>সিলিং ফ্যান</td><td>ফ্যান</td><td>৳3,400</td></tr>
-              <tr><td>রাইস কুকার</td><td>কিচেন অ্যাপ্লায়েন্স</td><td>৳2,650</td></tr>
-              <tr><td>LED বাল্ব</td><td>লাইটিং</td><td>৳180</td></tr>
-              <tr><td>আয়রন</td><td>হোম অ্যাপ্লায়েন্স</td><td>৳1,350</td></tr>
-              <tr><td>ব্লেন্ডার</td><td>কিচেন অ্যাপ্লায়েন্স</td><td>৳2,900</td></tr>
-              <tr><td>এসি (১.৫ টন)</td><td>কুলিং</td><td>৳62,000</td></tr>
-              <tr><td>ফ্রিজ</td><td>রেফ্রিজারেশন</td><td>৳36,500</td></tr>
-              <tr><td>স্মার্ট টিভি (৩২")</td><td>টেলিভিশন</td><td>৳24,500</td></tr>
-            </tbody>
-          </table>
+        <div class="field">
+          <label for="invDate">Date</label>
+          <input id="invDate" type="date" />
         </div>
-      </section>
-    </main>
+        <div class="field">
+          <label for="invPaid">Paid Amount</label>
+          <input id="invPaid" type="number" value="0" oninput="calcInvoice()" />
+        </div>
+      </div>
+
+      <div id="invItems"></div>
+
+      <div class="actions">
+        <button class="btn secondary" onclick="addItemRow()">+ Add Item</button>
+        <button class="btn green" onclick="saveInvoice(false)">Save Invoice</button>
+        <button class="btn" onclick="saveInvoice(true)">Save &amp; Print</button>
+      </div>
+
+      <div class="total" id="invSummary">Subtotal: 0 | Paid: 0 | Due: 0</div>
+    </section>
+
+    <section class="page panel hidden" id="duePayments">
+      <h2>Due Collection</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="dueCustSelect">Customer</label>
+          <select id="dueCustSelect"></select>
+        </div>
+        <div class="field">
+          <label for="dueCollectAmt">Collection Amount</label>
+          <input id="dueCollectAmt" type="number" value="0" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn green" onclick="collectDue()">Collect Due</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Customer</th><th>Phone</th><th class="right">Current Due</th></tr>
+          </thead>
+          <tbody id="dueTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="page panel hidden" id="purchases">
+      <h2>Purchase Entry</h2>
+      <div class="grid">
+        <div class="field"><label for="purSupplier">Supplier</label><input id="purSupplier" type="text" /></div>
+        <div class="field"><label for="purProdSelect">Product</label><select id="purProdSelect"></select></div>
+        <div class="field"><label for="purQty">Qty</label><input id="purQty" type="number" value="1" /></div>
+        <div class="field"><label for="purCost">Total Cost</label><input id="purCost" type="number" value="0" /></div>
+      </div>
+      <div class="actions">
+        <button class="btn green" onclick="addPurchase()">Record Purchase</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Supplier</th><th>Product</th><th class="right">Qty</th><th class="right">Cost</th></tr>
+          </thead>
+          <tbody id="purTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="page panel hidden" id="expenses">
+      <h2>Other Expenses</h2>
+      <div class="grid">
+        <div class="field"><label for="expTitle">Expense Title</label><input id="expTitle" type="text" /></div>
+        <div class="field"><label for="expAmt">Amount</label><input id="expAmt" type="number" value="0" /></div>
+      </div>
+      <div class="actions">
+        <button class="btn green" onclick="addExpense()">Add Expense</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Title</th><th class="right">Amount</th></tr>
+          </thead>
+          <tbody id="expTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="page panel hidden" id="records">
+      <h2>Sales Records</h2>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Inv #</th><th>Date</th><th>Customer</th><th class="right">Total</th><th class="right">Paid</th><th class="right">Due</th><th>Action</th></tr>
+          </thead>
+          <tbody id="salesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="page panel hidden" id="reports">
+      <h2>Reports</h2>
+      <div class="stats" id="reportStats"></div>
+    </section>
+
+    <section class="page panel hidden" id="balanceSheet">
+      <h2>Balance Sheet</h2>
+      <div class="stats" id="bsStats"></div>
+    </section>
+
+    <section class="page panel hidden" id="backup">
+      <h2>Backup &amp; Restore</h2>
+      <div class="actions">
+        <button class="btn green" onclick="downloadBackup()">Download JSON Backup</button>
+        <button class="btn red" onclick="resetAllData()">Reset All Data</button>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label for="restoreInput">Restore JSON</label>
+        <textarea id="restoreInput" rows="5" placeholder="Paste backup JSON here..."></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="restoreBackup()">Restore Data</button>
+      </div>
+    </section>
+
+    <div class="hidden" id="printArea"></div>
+    <footer class="foot">AA Electronics Management System</footer>
   </div>
 
   <script>
-    const loginScreen = document.getElementById("login-screen");
-    const appScreen = document.getElementById("app-screen");
-    const loginForm = document.getElementById("login-form");
-    const logoutBtn = document.getElementById("logout-btn");
+    const STORAGE_KEY = "aa_electronics_data_v1";
+    const AUTH_USER = "admin";
+    const AUTH_PASS = "1234";
 
-    // Date & Invoice No
-    document.getElementById("inv-date").textContent = new Date().toLocaleDateString("bn-BD");
-    let invCounter = Number(localStorage.getItem("aa_inv_counter") || 1001);
-    document.getElementById("inv-no").textContent = "INV-" + invCounter;
+    const defaultData = {
+      customers: [
+        { id: 1, name: "Walk-in Customer", phone: "01700000000", address: "Dhaka", due: 0 }
+      ],
+      products: [
+        { id: 1, name: "LED Bulb 12W", price: 180, stock: 50 },
+        { id: 2, name: "Ceiling Fan", price: 3200, stock: 15 }
+      ],
+      invoices: [],
+      purchases: [],
+      expenses: []
+    };
 
-    // Login / Logout
-    if (localStorage.getItem("aa_logged_in") === "1") {
-      loginScreen.style.display = "none";
-      appScreen.style.display = "block";
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultData, ...JSON.parse(raw) } : structuredClone(defaultData);
+      } catch {
+        return structuredClone(defaultData);
+      }
     }
 
-    loginForm.addEventListener("submit", (e) => {
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function checkLogin(e) {
       e.preventDefault();
-      localStorage.setItem("aa_logged_in", "1");
-      loginScreen.style.display = "none";
-      appScreen.style.display = "block";
-    });
+      const id = document.getElementById("loginId").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+      if (id === AUTH_USER && pass === AUTH_PASS) {
+        sessionStorage.setItem("aa_logged_in", "1");
+        document.getElementById("loginOverlay").classList.add("hidden");
+        document.getElementById("loginErr").textContent = "";
+      } else {
+        document.getElementById("loginErr").textContent = "Invalid ID or Password (Default: admin / 1234)";
+      }
+      return false;
+    }
 
-    logoutBtn.addEventListener("click", () => {
-      localStorage.removeItem("aa_logged_in");
-      appScreen.style.display = "none";
-      loginScreen.style.display = "flex";
-    });
+    if (sessionStorage.getItem("aa_logged_in") === "1") {
+      document.getElementById("loginOverlay").classList.add("hidden");
+    }
 
-    // Tab Navigation
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    document.getElementById("today").textContent = new Date().toLocaleDateString("en-GB", {
+      weekday: "short", year: "numeric", month: "short", day: "numeric"
+    });
+    document.getElementById("invDate").value = new Date().toISOString().slice(0, 10);
+
+    document.querySelectorAll("#tabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        document.querySelectorAll("#tabs button").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".page").forEach((page) => {
+          page.classList.toggle("hidden", page.id !== target);
+        });
       });
     });
 
-    // Invoice Logic
-    let invoiceItems = [];
-    const itemSelect = document.getElementById("item-select");
-    const itemNameInput = document.getElementById("item-name");
-    const itemQtyInput = document.getElementById("item-qty");
-    const itemPriceInput = document.getElementById("item-price");
-    const invoiceRows = document.getElementById("invoice-rows");
-    const discountInput = document.getElementById("discount-val");
-
-    itemSelect.addEventListener("change", () => {
-      if (!itemSelect.value) return;
-      const [name, price] = itemSelect.value.split("|");
-      itemNameInput.value = name;
-      itemPriceInput.value = price;
-    });
-
-    function formatBDT(num) {
-      return "৳" + Number(num || 0).toLocaleString("en-IN");
+    function addCustomer() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const due = Number(document.getElementById("custDue").value || 0);
+      if (!name) return alert("Enter customer name");
+      state.customers.push({ id: Date.now(), name, phone, address, due });
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custAddress").value = "";
+      document.getElementById("custDue").value = "0";
+      saveState();
     }
 
-    function renderInvoice() {
-      invoiceRows.innerHTML = "";
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter((c) => c.id !== id);
+      saveState();
+    }
+
+    function addProduct() {
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value || 0);
+      const stock = Number(document.getElementById("prodStock").value || 0);
+      if (!name) return alert("Enter product name");
+      state.products.push({ id: Date.now(), name, price, stock });
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPrice").value = "0";
+      document.getElementById("prodStock").value = "0";
+      saveState();
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter((p) => p.id !== id);
+      saveState();
+    }
+
+    function addItemRow() {
+      const wrap = document.getElementById("invItems");
+      const row = document.createElement("div");
+      row.className = "itemrow";
+      const options = state.products
+        .map((p) => `<option value="${p.id}" data-price="${p.price}">${p.name} (${p.price})</option>`)
+        .join("");
+
+      row.innerHTML = `
+        <div class="field wide">
+          <label>Product</label>
+          <select class="row-prod" onchange="onProdChange(this)">
+            <option value="">-- Select Product --</option>
+            ${options}
+          </select>
+        </div>
+        <div class="field">
+          <label>Qty</label>
+          <input type="number" class="row-qty" value="1" min="1" oninput="calcInvoice()" />
+        </div>
+        <div class="field">
+          <label>Price</label>
+          <input type="number" class="row-price" value="0" min="0" oninput="calcInvoice()" />
+        </div>
+        <div class="field">
+          <label>Line Total</label>
+          <input type="number" class="row-total" value="0" readonly />
+        </div>
+        <button type="button" onclick="this.parentElement.remove(); calcInvoice();">X</button>
+      `;
+      wrap.appendChild(row);
+      calcInvoice();
+    }
+
+    function onProdChange(sel) {
+      const opt = sel.selectedOptions[0];
+      const row = sel.closest(".itemrow");
+      const priceInput = row.querySelector(".row-price");
+      priceInput.value = opt ? Number(opt.dataset.price || 0) : 0;
+      calcInvoice();
+    }
+
+    function calcInvoice() {
       let subtotal = 0;
-
-      invoiceItems.forEach((item, idx) => {
-        const lineTotal = item.qty * item.price;
-        subtotal += lineTotal;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${item.name}</td>
-          <td>${item.qty}</td>
-          <td>${formatBDT(item.price)}</td>
-          <td>${formatBDT(lineTotal)}</td>
-          <td class="no-print"><button class="btn btn-danger" onclick="removeInvItem(${idx})">✕</button></td>
-        `;
-        invoiceRows.appendChild(tr);
+      document.querySelectorAll("#invItems .itemrow").forEach((row) => {
+        const qty = Number(row.querySelector(".row-qty").value || 0);
+        const price = Number(row.querySelector(".row-price").value || 0);
+        const line = qty * price;
+        row.querySelector(".row-total").value = line;
+        subtotal += line;
       });
-
-      const discount = Math.max(0, Number(discountInput.value || 0));
-      const grandTotal = Math.max(0, subtotal - discount);
-
-      document.getElementById("subtotal-val").textContent = formatBDT(subtotal);
-      document.getElementById("grand-total-val").textContent = formatBDT(grandTotal);
+      const paid = Number(document.getElementById("invPaid").value || 0);
+      const due = Math.max(0, subtotal - paid);
+      document.getElementById("invSummary").textContent =
+        `Subtotal: ${subtotal} | Paid: ${paid} | Due: ${due}`;
+      return { subtotal, paid, due };
     }
 
-    window.removeInvItem = (index) => {
-      invoiceItems.splice(index, 1);
-      renderInvoice();
-    };
+    function saveInvoice(shouldPrint) {
+      const custId = Number(document.getElementById("invCustomer").value);
+      const customer = state.customers.find((c) => c.id === custId);
+      if (!customer) return alert("Select a customer");
 
-    document.getElementById("add-item-btn").addEventListener("click", () => {
-      const name = itemNameInput.value.trim();
-      const qty = Math.max(1, Number(itemQtyInput.value || 1));
-      const price = Math.max(0, Number(itemPriceInput.value || 0));
-      if (!name) return alert("অনুগ্রহ করে পণ্যের নাম লিখুন।");
+      const items = [];
+      document.querySelectorAll("#invItems .itemrow").forEach((row) => {
+        const prodId = Number(row.querySelector(".row-prod").value);
+        const prod = state.products.find((p) => p.id === prodId);
+        const qty = Number(row.querySelector(".row-qty").value || 0);
+        const price = Number(row.querySelector(".row-price").value || 0);
+        if (prod && qty > 0) {
+          items.push({ prodId: prod.id, name: prod.name, qty, price, total: qty * price });
+          prod.stock = Math.max(0, prod.stock - qty);
+        }
+      });
 
-      invoiceItems.push({ name, qty, price });
-      itemNameInput.value = "";
-      itemQtyInput.value = "1";
-      itemPriceInput.value = "0";
-      itemSelect.value = "";
-      renderInvoice();
-    });
+      if (!items.length) return alert("Add at least one item");
 
-    discountInput.addEventListener("input", renderInvoice);
+      const { subtotal, paid, due } = calcInvoice();
+      customer.due = Number(customer.due || 0) + due;
 
-    document.getElementById("print-btn").addEventListener("click", () => {
+      const inv = {
+        id: state.invoices.length + 1001,
+        date: document.getElementById("invDate").value || new Date().toISOString().slice(0, 10),
+        customerId: customer.id,
+        customerName: customer.name,
+        items,
+        subtotal,
+        paid,
+        due
+      };
+
+      state.invoices.push(inv);
+      document.getElementById("invItems").innerHTML = "";
+      document.getElementById("invPaid").value = "0";
+      addItemRow();
+      saveState();
+
+      if (shouldPrint) printInvoice(inv.id);
+    }
+
+    function printInvoice(invId) {
+      const inv = state.invoices.find((x) => x.id === invId);
+      if (!inv) return;
+
+      const rows = inv.items
+        .map((it, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${it.name}</td>
+            <td class="right">${it.qty}</td>
+            <td class="right">${it.price}</td>
+            <td class="right">${it.total}</td>
+          </tr>
+        `)
+        .join("");
+
+      document.getElementById("printArea").innerHTML = `
+        <div class="print-invoice">
+          <div class="invoice-watermark">AA Electronics</div>
+          <div class="invoice-top">
+            <div>
+              <h1 class="invoice-glow-title">AA Electronics</h1>
+              <p class="muted">Invoice #${inv.id} | Date: ${inv.date}</p>
+            </div>
+            <div>
+              <strong>Customer:</strong> ${inv.customerName}
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Item</th><th class="right">Qty</th><th class="right">Price</th><th class="right">Total</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="total">
+            Subtotal: ${inv.subtotal} | Paid: ${inv.paid} | Due: ${inv.due}
+          </div>
+          <div class="signatures">
+            <div><div class="line">Customer Signature</div></div>
+            <div><div class="line">Authorized Signature</div></div>
+          </div>
+        </div>
+      `;
       window.print();
-    });
-
-    document.getElementById("clear-inv-btn").addEventListener("click", () => {
-      invoiceItems = [];
-      discountInput.value = "0";
-      document.getElementById("cust-name").value = "";
-      document.getElementById("cust-phone").value = "";
-      invCounter += 1;
-      localStorage.setItem("aa_inv_counter", invCounter);
-      document.getElementById("inv-no").textContent = "INV-" + invCounter;
-      renderInvoice();
-    });
-
-    // Expense Logic
-    let expenses = JSON.parse(localStorage.getItem("aa_expenses") || "[]");
-    const expenseRows = document.getElementById("expense-rows");
-
-    function renderExpenses() {
-      expenseRows.innerHTML = "";
-      let totalExp = 0;
-
-      expenses.forEach((exp, idx) => {
-        totalExp += Number(exp.amount);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${exp.title}</td>
-          <td>${formatBDT(exp.amount)}</td>
-          <td><button class="btn btn-danger" onclick="removeExpense(${idx})">✕</button></td>
-        `;
-        expenseRows.appendChild(tr);
-      });
-
-      localStorage.setItem("aa_expenses", JSON.stringify(expenses));
-      document.getElementById("total-expense-val").textContent = formatBDT(totalExp);
     }
 
-    window.removeExpense = (index) => {
-      expenses.splice(index, 1);
-      renderExpenses();
-    };
+    function collectDue() {
+      const custId = Number(document.getElementById("dueCustSelect").value);
+      const amt = Number(document.getElementById("dueCollectAmt").value || 0);
+      const cust = state.customers.find((c) => c.id === custId);
+      if (!cust || amt <= 0) return alert("Select customer and valid amount");
+      cust.due = Math.max(0, Number(cust.due || 0) - amt);
+      document.getElementById("dueCollectAmt").value = "0";
+      saveState();
+    }
 
-    document.getElementById("add-exp-btn").addEventListener("click", () => {
-      const title = document.getElementById("exp-title").value.trim();
-      const amount = Number(document.getElementById("exp-amount").value || 0);
-      if (!title || amount <= 0) return alert("সঠিক খরচের বিবরণ ও পরিমাণ দিন।");
+    function addPurchase() {
+      const supplier = document.getElementById("purSupplier").value.trim() || "Supplier";
+      const prodId = Number(document.getElementById("purProdSelect").value);
+      const qty = Number(document.getElementById("purQty").value || 0);
+      const cost = Number(document.getElementById("purCost").value || 0);
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod || qty <= 0) return alert("Select product and valid qty");
+      prod.stock = Number(prod.stock || 0) + qty;
+      state.purchases.push({
+        date: new Date().toISOString().slice(0, 10),
+        supplier,
+        product: prod.name,
+        qty,
+        cost
+      });
+      document.getElementById("purSupplier").value = "";
+      document.getElementById("purQty").value = "1";
+      document.getElementById("purCost").value = "0";
+      saveState();
+    }
 
-      expenses.push({ title, amount });
-      document.getElementById("exp-title").value = "";
-      document.getElementById("exp-amount").value = "";
-      renderExpenses();
-    });
+    function addExpense() {
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = Number(document.getElementById("expAmt").value || 0);
+      if (!title || amount <= 0) return alert("Enter expense title and amount");
+      state.expenses.push({
+        date: new Date().toISOString().slice(0, 10),
+        title,
+        amount
+      });
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmt").value = "0";
+      saveState();
+    }
 
-    renderInvoice();
-    renderExpenses();
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `aa-electronics-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreBackup() {
+      try {
+        const parsed = JSON.parse(document.getElementById("restoreInput").value);
+        state = { ...defaultData, ...parsed };
+        saveState();
+        alert("Backup restored successfully");
+      } catch {
+        alert("Invalid JSON format");
+      }
+    }
+
+    function resetAllData() {
+      if (!confirm("Reset all data to default?")) return;
+      state = structuredClone(defaultData);
+      saveState();
+    }
+
+    function renderAll() {
+      document.getElementById("custTable").innerHTML = state.customers
+        .map((c, i) => `
+          <tr>
+            <td>${i + 1}</td><td>${c.name}</td><td>${c.phone || "-"}</td><td>${c.address || "-"}</td>
+            <td class="right">${c.due || 0}</td>
+            <td><button class="btn red" onclick="deleteCustomer(${c.id})">Delete</button></td>
+          </tr>
+        `)
+        .join("");
+
+      document.getElementById("prodTable").innerHTML = state.products
+        .map((p, i) => `
+          <tr>
+            <td>${i + 1}</td><td>${p.name}</td><td class="right">${p.price}</td><td class="right">${p.stock}</td>
+            <td><button class="btn red" onclick="deleteProduct(${p.id})">Delete</button></td>
+          </tr>
+        `)
+        .join("");
+
+      const custOpts = state.customers.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+      document.getElementById("invCustomer").innerHTML = custOpts;
+      document.getElementById("dueCustSelect").innerHTML = custOpts;
+
+      const prodOpts = state.products.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+      document.getElementById("purProdSelect").innerHTML = prodOpts;
+
+      document.getElementById("dueTable").innerHTML = state.customers
+        .map((c) => `<tr><td>${c.name}</td><td>${c.phone || "-"}</td><td class="right">${c.due || 0}</td></tr>`)
+        .join("");
+
+      document.getElementById("purTable").innerHTML = state.purchases
+        .map((p) => `<tr><td>${p.date}</td><td>${p.supplier}</td><td>${p.product}</td><td class="right">${p.qty}</td><td class="right">${p.cost}</td></tr>`)
+        .join("");
+
+      document.getElementById("expTable").innerHTML = state.expenses
+        .map((e) => `<tr><td>${e.date}</td><td>${e.title}</td><td class="right">${e.amount}</td></tr>`)
+        .join("");
+
+      document.getElementById("salesTable").innerHTML = state.invoices
+        .map((inv) => `
+          <tr>
+            <td>#${inv.id}</td><td>${inv.date}</td><td>${inv.customerName}</td>
+            <td class="right">${inv.subtotal}</td><td class="right">${inv.paid}</td><td class="right">${inv.due}</td>
+            <td><button class="btn" onclick="printInvoice(${inv.id})">Print</button></td>
+          </tr>
+        `)
+        .join("");
+
+      const totalSales = state.invoices.reduce((s, x) => s + Number(x.subtotal || 0), 0);
+      const totalPaid = state.invoices.reduce((s, x) => s + Number(x.paid || 0), 0);
+      const totalDue = state.customers.reduce((s, x) => s + Number(x.due || 0), 0);
+      const totalPurchase = state.purchases.reduce((s, x) => s + Number(x.cost || 0), 0);
+      const totalExpense = state.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const stockValue = state.products.reduce((s, x) => s + Number(x.price || 0) * Number(x.stock || 0), 0);
+
+      document.getElementById("reportStats").innerHTML = `
+        <div class="stat"><span>Total Sales</span><strong>${totalSales}</strong></div>
+        <div class="stat"><span>Total Paid</span><strong>${totalPaid}</strong></div>
+        <div class="stat"><span>Total Due</span><strong>${totalDue}</strong></div>
+        <div class="stat"><span>Total Expenses</span><strong>${totalExpense}</strong></div>
+      `;
+
+      document.getElementById("bsStats").innerHTML = `
+        <div class="stat"><span>Stock Value</span><strong>${stockValue}</strong></div>
+        <div class="stat"><span>Receivable (Due)</span><strong>${totalDue}</strong></div>
+        <div class="stat"><span>Purchase Cost</span><strong>${totalPurchase}</strong></div>
+        <div class="stat"><span>Net Cash Inflow</span><strong>${totalPaid - totalPurchase - totalExpense}</strong></div>
+      `;
+    }
+
+    addItemRow();
+    renderAll();
   </script>
 </body>
 </html>
