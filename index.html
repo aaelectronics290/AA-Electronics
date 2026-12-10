@@ -1,579 +1,550 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AA Electronics — Invoice & Stock Portal</title>
+  <title>AA Electronics — Invoice & Stock Management</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    .uppercase-field {
-      text-transform: uppercase;
-    }
-    .watermark-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      opacity: 0.06;
-      font-size: 3rem;
-      font-weight: 800;
-      letter-spacing: 0.25em;
-      transform: rotate(-24deg);
-      user-select: none;
-    }
     @media print {
-      body {
-        background: #ffffff !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      #printArea {
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 !important;
-        padding: 16px !important;
-        width: 100% !important;
-      }
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-area { box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; }
     }
   </style>
 </head>
-<body class="min-h-screen">
-  <!-- LOGIN SCREEN -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 via-blue-800 to-sky-700 p-4">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-blue-100 p-6 space-y-5">
-      <div class="text-center border-b border-slate-100 pb-4">
-        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-semibold uppercase tracking-wider">AA Electronics</span>
-        <h1 class="text-2xl font-bold text-blue-950 mt-2">Portal Login</h1>
-        <p class="text-xs text-slate-500 mt-1">City Heart Road, Dabtola, Terokhadia, Rajshahi • 01864482848</p>
-      </div>
-
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">User ID</label>
-          <input id="loginUserId" type="text" required placeholder="ADMIN" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-blue-600" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-blue-600" />
-        </div>
-        <p id="loginError" class="text-xs text-red-600 hidden"></p>
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition">Sign In</button>
-      </form>
-
-      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-        <span class="text-slate-400 mono">Default: ADMIN / 1234</span>
-        <button type="button" onclick="toggleRecovery()" class="text-blue-700 hover:underline font-medium">Forgot / Reset Password?</button>
-      </div>
-
-      <div id="recoveryBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
-        <p class="text-xs font-semibold text-blue-900">Set New Password</p>
-        <input id="newPassInput" type="text" placeholder="Enter new password" class="w-full rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs" />
-        <button type="button" onclick="resetPassword()" class="w-full py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">Save New Password</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN PORTAL -->
-  <div id="mainApp" class="hidden min-h-screen">
-    <header class="no-print bg-white border-b border-blue-100 shadow-sm sticky top-0 z-20">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center font-bold text-sm">AA</div>
-          <div>
-            <h1 class="text-lg font-bold text-blue-950 uppercase leading-tight">AA Electronics</h1>
-            <p class="text-xs text-slate-500">City Heart Road, Dabtola, Terokhadia, Rajshahi • 01864482848</p>
-          </div>
-        </div>
-
-        <nav class="flex flex-wrap items-center gap-1.5">
-          <button onclick="switchTab('invoice')" id="tab-invoice" class="px-3 py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white">Invoice</button>
-          <button onclick="switchTab('stock')" id="tab-stock" class="px-3 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-900 hover:bg-blue-100">Stock</button>
-          <button onclick="switchTab('due')" id="tab-due" class="px-3 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-900 hover:bg-blue-100">Due Receipt</button>
-          <button onclick="switchTab('balance')" id="tab-balance" class="px-3 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-900 hover:bg-blue-100">Balance Sheet</button>
-          <button onclick="logoutPortal()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 ml-1">Logout</button>
-        </nav>
-      </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      <!-- INVOICE TAB -->
-      <section id="section-invoice" class="bg-white rounded-2xl shadow-sm border border-blue-100 p-6 space-y-6">
-        <div class="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-lg font-bold text-blue-950">Sales Invoice Generator</h2>
-            <p class="text-xs text-slate-500">Auto-uppercase fields • Watermark enabled • Save, Print & Download</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="saveInvoice()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">Save</button>
-            <button onclick="downloadInvoiceHTML()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Download</button>
-            <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-950 hover:bg-slate-900 text-white text-xs font-semibold">Print</button>
-          </div>
-        </div>
-
-        <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name</label>
-            <input id="invCustomer" type="text" placeholder="CUSTOMER NAME" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
-            <input id="invPhone" type="text" placeholder="01XXXXXXXXX" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Paid Amount (BDT)</label>
-            <input id="invPaid" type="number" min="0" value="0" oninput="renderInvoicePreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
-          </div>
-        </div>
-
-        <div class="no-print grid grid-cols-1 md:grid-cols-4 gap-3 items-end bg-blue-50/60 p-4 rounded-xl border border-blue-100">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Product / Brand</label>
-            <input id="invItemName" list="productSuggestions" type="text" placeholder="SPLIT AC / OVEN / IPS UNIT" class="uppercase-field w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
-            <datalist id="productSuggestions">
-              <option value="SPLIT AC"></option>
-              <option value="OVEN"></option>
-              <option value="RICE COOKER"></option>
-              <option value="LED LIGHT"></option>
-              <option value="IPS UNIT"></option>
-            </datalist>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
-            <input id="invQty" type="number" min="1" value="1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm mono" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Price (BDT)</label>
-            <input id="invPrice" type="number" min="0" value="0" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm mono" />
-          </div>
-          <button onclick="addInvoiceItem()" class="w-full px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">+ Add Item</button>
-        </div>
-
-        <div class="no-print">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Note / Warranty Info</label>
-          <input id="invNote" type="text" placeholder="WARRANTY / DELIVERY NOTE" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-
-        <!-- Printable Invoice with Watermark -->
-        <div id="printArea" class="relative overflow-hidden border border-slate-200 rounded-xl p-6 bg-white">
-          <div class="watermark-layer">AA ELECTRONICS</div>
-
-          <div class="relative z-10 flex justify-between items-start border-b border-slate-200 pb-4">
-            <div>
-              <h3 class="text-2xl font-bold text-blue-950 uppercase">AA Electronics</h3>
-              <p class="text-xs text-slate-600">City Heart Road, Dabtola, Terokhadia, Rajshahi</p>
-              <p class="text-xs text-slate-600 mono">Phone: 01864482848</p>
-            </div>
-            <div class="text-right text-xs text-slate-600 mono">
-              <p class="font-bold text-blue-900 text-sm">INVOICE</p>
-              <p id="invDate"></p>
-            </div>
-          </div>
-
-          <div class="relative z-10 grid grid-cols-2 gap-4 py-4 text-sm">
-            <div>
-              <span class="text-xs text-slate-500 block">Customer</span>
-              <strong id="prevCustomer" class="uppercase text-slate-900">—</strong><br />
-              <span id="prevPhone" class="mono text-xs text-slate-600"></span>
-            </div>
-            <div class="text-right">
-              <span class="text-xs text-slate-500 block">Note</span>
-              <span id="prevNote" class="uppercase text-xs text-slate-700">—</span>
-            </div>
-          </div>
-
-          <table class="relative z-10 w-full text-sm border-collapse">
-            <thead>
-              <tr class="bg-blue-50 text-blue-950 text-left">
-                <th class="p-2 border border-slate-200">#</th>
-                <th class="p-2 border border-slate-200">Product / Brand</th>
-                <th class="p-2 border border-slate-200 text-right">Qty</th>
-                <th class="p-2 border border-slate-200 text-right">Rate</th>
-                <th class="p-2 border border-slate-200 text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody id="invItemsBody"></tbody>
-          </table>
-
-          <div class="relative z-10 mt-4 flex justify-end">
-            <div class="w-full max-w-xs space-y-1 text-sm mono bg-slate-50/80 p-3 rounded-lg border border-slate-200">
-              <div class="flex justify-between"><span>Subtotal:</span><span id="prevSubtotal">0</span></div>
-              <div class="flex justify-between"><span>Paid:</span><span id="prevPaid">0</span></div>
-              <div class="flex justify-between font-bold text-base text-blue-950 border-t border-slate-300 pt-1"><span>Due:</span><span id="prevDue">0</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- STOCK TAB -->
-      <section id="section-stock" class="hidden bg-white rounded-2xl shadow-sm border border-blue-100 p-6 space-y-4">
-        <h2 class="text-lg font-bold text-blue-950">Stock Inventory</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <input id="stockName" list="productSuggestions" type="text" placeholder="PRODUCT NAME" class="uppercase-field rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          <input id="stockQty" type="number" min="0" placeholder="QUANTITY" class="rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
-          <button onclick="addStockItem()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold">Update Stock</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm border-collapse">
-            <thead>
-              <tr class="bg-blue-50 text-blue-950 text-left">
-                <th class="p-2 border border-slate-200">Product</th>
-                <th class="p-2 border border-slate-200 text-right">Available Qty</th>
-              </tr>
-            </thead>
-            <tbody id="stockTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- DUE RECEIPT TAB -->
-      <section id="section-due" class="hidden bg-white rounded-2xl shadow-sm border border-blue-100 p-6 space-y-4">
-        <h2 class="text-lg font-bold text-blue-950">Due Receipt & Saved Invoices</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm border-collapse">
-            <thead>
-              <tr class="bg-blue-50 text-blue-950 text-left">
-                <th class="p-2 border border-slate-200">Date</th>
-                <th class="p-2 border border-slate-200">Customer</th>
-                <th class="p-2 border border-slate-200">Phone</th>
-                <th class="p-2 border border-slate-200 text-right">Total</th>
-                <th class="p-2 border border-slate-200 text-right">Paid</th>
-                <th class="p-2 border border-slate-200 text-right">Due</th>
-              </tr>
-            </thead>
-            <tbody id="dueTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- BALANCE SHEET TAB -->
-      <section id="section-balance" class="hidden bg-white rounded-2xl shadow-sm border border-blue-100 p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold text-blue-950">Balance Sheet</h2>
-          <button onclick="window.print()" class="no-print px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold">Print Sheet</button>
-        </div>
-        <div id="balanceSheetContainer" class="overflow-x-auto"></div>
-      </section>
-    </main>
-  </div>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <div id="app" class="max-w-6xl mx-auto p-4 md:p-6"></div>
 
   <script>
-    const DB_KEY = 'aa_electronics_fresh_20261210_v8_db';
-    const AUTH_KEY = 'aa_electronics_auth_v8';
-
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith('aa_electronics_') && key !== DB_KEY && key !== AUTH_KEY) {
-        localStorage.removeItem(key);
-      }
-    });
-
-    const defaultAuth = { userId: 'ADMIN', password: '1234', loggedIn: false };
-    let auth = loadAuth();
-
-    function loadAuth() {
-      try {
-        const raw = localStorage.getItem(AUTH_KEY);
-        return raw ? { ...defaultAuth, ...JSON.parse(raw) } : { ...defaultAuth };
-      } catch {
-        return { ...defaultAuth };
-      }
-    }
-
-    function persistAuth() {
-      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-    }
-
-    function toggleRecovery() {
-      document.getElementById('recoveryBox').classList.toggle('hidden');
-    }
-
-    function resetPassword() {
-      const nextPass = document.getElementById('newPassInput').value.trim();
-      if (!nextPass) return;
-      auth.password = nextPass;
-      persistAuth();
-      document.getElementById('newPassInput').value = '';
-      document.getElementById('recoveryBox').classList.add('hidden');
-      alert('Password updated.');
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const uid = document.getElementById('loginUserId').value.trim().toUpperCase();
-      const pass = document.getElementById('loginPassword').value;
-      const errEl = document.getElementById('loginError');
-
-      if (uid === auth.userId.toUpperCase() && pass === auth.password) {
-        errEl.classList.add('hidden');
-        auth.loggedIn = true;
-        persistAuth();
-        showApp();
-      } else {
-        errEl.textContent = 'Invalid User ID or Password.';
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    function logoutPortal() {
-      auth.loggedIn = false;
-      persistAuth();
-      document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-    }
-
-    function showApp() {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-      renderInvoicePreview();
-      renderStock();
-      renderDueTable();
-      renderBalanceSheet();
-    }
+    const STORAGE_KEY = "aa_electronics_data_v1";
 
     const defaultState = {
-      invoices: [],
+      shopName: "AA Electronics",
+      shopAddress: "ডাবতলা রোড, তেরখাদিয়া, রাজশাহী",
+      shopPhone: "",
+      activeTab: "invoice", // "invoice" | "stock" | "history"
       stock: [
-        { name: 'SPLIT AC', qty: 5 },
-        { name: 'OVEN', qty: 8 },
-        { name: 'RICE COOKER', qty: 12 },
-        { name: 'LED LIGHT', qty: 30 },
-        { name: 'IPS UNIT', qty: 6 }
-      ]
+        { id: 1, name: "LED Bulb 12W", price: 140, qty: 50 },
+        { id: 2, name: "Ceiling Fan", price: 3200, qty: 12 },
+        { id: 3, name: "Extension Board (4-Socket)", price: 450, qty: 25 },
+        { id: 4, name: "Mobile Charger 25W", price: 650, qty: 30 }
+      ],
+      invoices: [],
+      currentInvoice: {
+        customerName: "",
+        customerPhone: "",
+        discount: 0,
+        items: []
+      },
+      selectedProductId: "",
+      selectedQty: 1
     };
-
-    let state = loadState();
-    let currentItems = [];
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(DB_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
-      } catch {
-        return { ...defaultState };
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          currentInvoice: {
+            ...structuredClone(defaultState.currentInvoice),
+            ...(parsed.currentInvoice || {})
+          }
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
       }
     }
 
-    function persistState() {
-      localStorage.setItem(DB_KEY, JSON.stringify(state));
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    document.querySelectorAll('.uppercase-field').forEach((el) => {
-      el.addEventListener('input', () => {
-        el.value = el.value.toUpperCase();
-        renderInvoicePreview();
-      });
-    });
-
-    function switchTab(tab) {
-      ['invoice', 'stock', 'due', 'balance'].forEach((t) => {
-        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-${t}`);
-        if (t === tab) {
-          btn.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white';
-        } else {
-          btn.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-900 hover:bg-blue-100';
-        }
-      });
-      if (tab === 'stock') renderStock();
-      if (tab === 'due') renderDueTable();
-      if (tab === 'balance') renderBalanceSheet();
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return "৳" + n.toLocaleString("en-BD", { maximumFractionDigits: 2 });
     }
 
-    function addInvoiceItem() {
-      const name = document.getElementById('invItemName').value.trim().toUpperCase();
-      const qty = Number(document.getElementById('invQty').value) || 0;
-      const price = Number(document.getElementById('invPrice').value) || 0;
-      if (!name || qty <= 0) return;
-
-      currentItems.push({ name, qty, price, total: qty * price });
-      document.getElementById('invItemName').value = '';
-      document.getElementById('invQty').value = '1';
-      document.getElementById('invPrice').value = '0';
-      renderInvoicePreview();
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function renderInvoicePreview() {
-      const dateEl = document.getElementById('invDate');
-      if (dateEl) dateEl.textContent = new Date().toLocaleString();
-      if (!document.getElementById('prevCustomer')) return;
-
-      document.getElementById('prevCustomer').textContent = document.getElementById('invCustomer').value || '—';
-      document.getElementById('prevPhone').textContent = document.getElementById('invPhone').value || '';
-      document.getElementById('prevNote').textContent = document.getElementById('invNote').value || '—';
-
-      const tbody = document.getElementById('invItemsBody');
-      tbody.innerHTML = '';
-      let subtotal = 0;
-
-      currentItems.forEach((item, idx) => {
-        subtotal += item.total;
-        tbody.innerHTML += `
-          <tr>
-            <td class="p-2 border border-slate-200 mono">${idx + 1}</td>
-            <td class="p-2 border border-slate-200 uppercase">${item.name}</td>
-            <td class="p-2 border border-slate-200 text-right mono">${item.qty}</td>
-            <td class="p-2 border border-slate-200 text-right mono">${item.price.toLocaleString()}</td>
-            <td class="p-2 border border-slate-200 text-right mono">${item.total.toLocaleString()}</td>
-          </tr>
-        `;
-      });
-
-      const paid = Number(document.getElementById('invPaid').value) || 0;
-      const due = Math.max(0, subtotal - paid);
-
-      document.getElementById('prevSubtotal').textContent = subtotal.toLocaleString();
-      document.getElementById('prevPaid').textContent = paid.toLocaleString();
-      document.getElementById('prevDue').textContent = due.toLocaleString();
+    function getInvoiceTotals(inv) {
+      const subtotal = (inv.items || []).reduce((sum, item) => sum + item.price * item.qty, 0);
+      const discount = Math.max(0, Number(inv.discount) || 0);
+      const total = Math.max(0, subtotal - discount);
+      return { subtotal, discount, total };
     }
 
-    function saveInvoice() {
-      const customer = document.getElementById('invCustomer').value.trim().toUpperCase();
-      const phone = document.getElementById('invPhone').value.trim().toUpperCase();
-      const note = document.getElementById('invNote').value.trim().toUpperCase();
-      const subtotal = currentItems.reduce((sum, i) => sum + i.total, 0);
-      const paid = Number(document.getElementById('invPaid').value) || 0;
-      const due = Math.max(0, subtotal - paid);
+    // Actions
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      render();
+    }
 
-      if (!customer || currentItems.length === 0) {
-        alert('Customer name and at least one item are required.');
+    function addItemToInvoice() {
+      const prodId = Number(state.selectedProductId);
+      const qty = Math.max(1, parseInt(state.selectedQty, 10) || 1);
+      const product = state.stock.find(p => p.id === prodId);
+      if (!product) {
+        alert("অনুগ্রহ করে একটি প্রোডাক্ট সিলেক্ট করুন।");
+        return;
+      }
+      if (product.qty < qty) {
+        alert(`স্টকে পর্যাপ্ত পরিমাণ নেই। বর্তমান স্টক: ${product.qty}`);
         return;
       }
 
-      currentItems.forEach((sold) => {
-        const st = state.stock.find((s) => s.name === sold.name);
-        if (st) st.qty = Math.max(0, st.qty - sold.qty);
-      });
+      const existing = state.currentInvoice.items.find(i => i.productId === product.id);
+      if (existing) {
+        const nextQty = existing.qty + qty;
+        if (product.qty < nextQty) {
+          alert(`মোট পরিমাণ স্টকের চেয়ে বেশি হয়ে যাচ্ছে। সর্বোচ্চ ${product.qty}টি দেওয়া যাবে।`);
+          return;
+        }
+        existing.qty = nextQty;
+      } else {
+        state.currentInvoice.items.push({
+          productId: product.id,
+          name: product.name,
+          price: Number(product.price),
+          qty
+        });
+      }
 
-      state.invoices.push({
-        id: Date.now(),
-        date: new Date().toLocaleDateString(),
-        customer,
-        phone,
-        note,
-        items: [...currentItems],
-        subtotal,
-        paid,
-        due
-      });
-
-      persistState();
-      currentItems = [];
-      document.getElementById('invCustomer').value = '';
-      document.getElementById('invPhone').value = '';
-      document.getElementById('invNote').value = '';
-      document.getElementById('invPaid').value = '0';
-      renderInvoicePreview();
-      alert('Invoice saved and stock updated.');
+      state.selectedQty = 1;
+      saveState();
+      render();
     }
 
-    function downloadInvoiceHTML() {
-      const content = document.getElementById('printArea').outerHTML;
-      const blob = new Blob(
-        [`<!DOCTYPE html><html><head><meta charset="utf-8"><title>AA Electronics Invoice</title></head><body>${content}</body></html>`],
-        { type: 'text/html' }
-      );
+    function removeInvoiceItem(index) {
+      state.currentInvoice.items.splice(index, 1);
+      saveState();
+      render();
+    }
+
+    function saveAndPrintInvoice() {
+      if (state.currentInvoice.items.length === 0) {
+        alert("ইনভয়েসে অন্তত একটি আইটেম যুক্ত করুন।");
+        return;
+      }
+
+      // Deduct stock
+      for (const item of state.currentInvoice.items) {
+        const prod = state.stock.find(p => p.id === item.productId);
+        if (prod) {
+          prod.qty = Math.max(0, prod.qty - item.qty);
+        }
+      }
+
+      const { subtotal, discount, total } = getInvoiceTotals(state.currentInvoice);
+      const invoiceRecord = {
+        id: "INV-" + Date.now().toString().slice(-6),
+        date: new Date().toLocaleString("bn-BD"),
+        customerName: state.currentInvoice.customerName.trim() || "Walk-in Customer",
+        customerPhone: state.currentInvoice.customerPhone.trim(),
+        items: structuredClone(state.currentInvoice.items),
+        subtotal,
+        discount,
+        total
+      };
+
+      state.invoices.unshift(invoiceRecord);
+      state.currentInvoice = {
+        customerName: "",
+        customerPhone: "",
+        discount: 0,
+        items: []
+      };
+
+      saveState();
+      render();
+      setTimeout(() => window.print(), 150);
+    }
+
+    function clearCurrentInvoice() {
+      if (!confirm("বর্তমান ইনভয়েসটি ক্লিয়ার করতে চান?")) return;
+      state.currentInvoice = {
+        customerName: "",
+        customerPhone: "",
+        discount: 0,
+        items: []
+      };
+      saveState();
+      render();
+    }
+
+    function addStockItem(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("stock-name");
+      const priceInput = document.getElementById("stock-price");
+      const qtyInput = document.getElementById("stock-qty");
+
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
+      const qty = parseInt(qtyInput.value, 10);
+
+      if (!name || isNaN(price) || price < 0 || isNaN(qty) || qty < 0) {
+        alert("সঠিক প্রোডাক্টের নাম, দর এবং পরিমাণ দিন।");
+        return;
+      }
+
+      const existing = state.stock.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.price = price;
+        existing.qty += qty;
+      } else {
+        state.stock.push({
+          id: Date.now(),
+          name,
+          price,
+          qty
+        });
+      }
+
+      saveState();
+      render();
+    }
+
+    function adjustStockQty(id, delta) {
+      const item = state.stock.find(p => p.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      saveState();
+      render();
+    }
+
+    function deleteStockItem(id) {
+      if (!confirm("এই প্রোডাক্টটি স্টক থেকে মুছে ফেলতে চান?")) return;
+      state.stock = state.stock.filter(p => p.id !== id);
+      saveState();
+      render();
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `aa-electronics-invoice-${Date.now()}.html`;
+      a.download = `aa-electronics-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function addStockItem() {
-      const name = document.getElementById('stockName').value.trim().toUpperCase();
-      const qty = Number(document.getElementById('stockQty').value);
-      if (!name || Number.isNaN(qty) || qty < 0) return;
-
-      const existing = state.stock.find((s) => s.name === name);
-      if (existing) {
-        existing.qty = qty;
-      } else {
-        state.stock.push({ name, qty });
-      }
-      persistState();
-      document.getElementById('stockName').value = '';
-      document.getElementById('stockQty').value = '';
-      renderStock();
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported || typeof imported !== "object") throw new Error("Invalid file");
+          state = {
+            ...structuredClone(defaultState),
+            ...imported,
+            currentInvoice: {
+              ...structuredClone(defaultState.currentInvoice),
+              ...(imported.currentInvoice || {})
+            }
+          };
+          saveState();
+          render();
+          alert("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে।");
+        } catch (err) {
+          alert("সঠিক JSON ব্যাকআপ ফাইল সিলেক্ট করুন।");
+        }
+      };
+      reader.readAsText(file);
     }
 
-    function renderStock() {
-      const tbody = document.getElementById('stockTableBody');
-      tbody.innerHTML = state.stock.map((s) => `
-        <tr>
-          <td class="p-2 border border-slate-200 uppercase">${s.name}</td>
-          <td class="p-2 border border-slate-200 text-right mono">${s.qty}</td>
-        </tr>
-      `).join('');
-    }
+    function renderInvoiceTab() {
+      const { subtotal, discount, total } = getInvoiceTotals(state.currentInvoice);
+      const optionsHtml = state.stock
+        .map(p => `<option value="${p.id}" ${Number(state.selectedProductId) === p.id ? "selected" : ""}>${escapeHtml(p.name)} — ${formatMoney(p.price)} (স্টক: ${p.qty})</option>`)
+        .join("");
 
-    function renderDueTable() {
-      const tbody = document.getElementById('dueTableBody');
-      tbody.innerHTML = state.invoices.map((inv) => `
-        <tr>
-          <td class="p-2 border border-slate-200 mono">${inv.date}</td>
-          <td class="p-2 border border-slate-200 uppercase">${inv.customer}</td>
-          <td class="p-2 border border-slate-200 mono">${inv.phone}</td>
-          <td class="p-2 border border-slate-200 text-right mono">${inv.subtotal.toLocaleString()}</td>
-          <td class="p-2 border border-slate-200 text-right mono">${inv.paid.toLocaleString()}</td>
-          <td class="p-2 border border-slate-200 text-right mono font-semibold">${inv.due.toLocaleString()}</td>
-        </tr>
-      `).join('');
-    }
+      const rowsHtml = state.currentInvoice.items.length
+        ? state.currentInvoice.items
+            .map((item, idx) => `
+              <tr class="border-b">
+                <td class="py-2 px-3">${idx + 1}</td>
+                <td class="py-2 px-3 font-medium">${escapeHtml(item.name)}</td>
+                <td class="py-2 px-3 text-right">${formatMoney(item.price)}</td>
+                <td class="py-2 px-3 text-right">${item.qty}</td>
+                <td class="py-2 px-3 text-right font-semibold">${formatMoney(item.price * item.qty)}</td>
+                <td class="py-2 px-3 text-center no-print">
+                  <button onclick="removeInvoiceItem(${idx})" class="text-red-600 hover:underline text-sm">বাদ</button>
+                </td>
+              </tr>
+            `)
+            .join("")
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">কোনো আইটেম যুক্ত করা হয়নি</td></tr>`;
 
-    function renderBalanceSheet() {
-      const totalSales = state.invoices.reduce((sum, i) => sum + i.subtotal, 0);
-      const totalCollected = state.invoices.reduce((sum, i) => sum + i.paid, 0);
-      const totalReceivableDue = state.invoices.reduce((sum, i) => sum + i.due, 0);
-      const totalStockUnits = state.stock.reduce((sum, s) => sum + s.qty, 0);
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-xl shadow p-5 space-y-4 no-print">
+            <h2 class="text-lg font-bold border-b pb-2">নতুন ইনভয়েস তথ্য</h2>
 
-      document.getElementById('balanceSheetContainer').innerHTML = `
-        <table class="w-full text-sm border-collapse">
-          <thead>
-            <tr class="bg-blue-50 text-blue-950">
-              <th class="p-2 border border-slate-200 text-left">Summary Metric</th>
-              <th class="p-2 border border-slate-200 text-right">Amount / Units</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="p-2 border border-slate-200">Total Sales</td>
-              <td class="p-2 border border-slate-200 text-right mono">${totalSales.toLocaleString()} BDT</td>
-            </tr>
-            <tr>
-              <td class="p-2 border border-slate-200">Total Paid / Collected</td>
-              <td class="p-2 border border-slate-200 text-right mono">${totalCollected.toLocaleString()} BDT</td>
-            </tr>
-            <tr>
-              <td class="p-2 border border-slate-200">Total Customer Due</td>
-              <td class="p-2 border border-slate-200 text-right mono font-semibold">${totalReceivableDue.toLocaleString()} BDT</td>
-            </tr>
-            <tr>
-              <td class="p-2 border border-slate-200">Remaining Stock Units</td>
-              <td class="p-2 border border-slate-200 text-right mono">${totalStockUnits}</td>
-            </tr>
-          </tbody>
-        </table>
+            <div>
+              <label class="block text-sm font-medium mb-1">কাস্টমারের নাম</label>
+              <input id="cust-name" type="text" value="${escapeHtml(state.currentInvoice.customerName)}"
+                oninput="state.currentInvoice.customerName = this.value; saveState();"
+                placeholder="নাম লিখুন" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium mb-1">মোবাইল নম্বর</label>
+              <input id="cust-phone" type="text" value="${escapeHtml(state.currentInvoice.customerPhone)}"
+                oninput="state.currentInvoice.customerPhone = this.value; saveState();"
+                placeholder="01XXXXXXXXX" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+
+            <div class="border-t pt-3 space-y-3">
+              <label class="block text-sm font-medium">প্রোডাক্ট সিলেক্ট করুন</label>
+              <select onchange="state.selectedProductId = this.value; saveState();" class="w-full border rounded-lg px-3 py-2">
+                <option value="">-- প্রোডাক্ট বেছে নিন --</option>
+                ${optionsHtml}
+              </select>
+
+              <div class="flex gap-2">
+                <input type="number" min="1" value="${state.selectedQty}"
+                  oninput="state.selectedQty = this.value; saveState();"
+                  class="w-24 border rounded-lg px-3 py-2" />
+                <button onclick="addItemToInvoice()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">
+                  + যুক্ত করুন
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t pt-3">
+              <label class="block text-sm font-medium mb-1">ডিসকাউন্ট (টাকা)</label>
+              <input type="number" min="0" value="${state.currentInvoice.discount}"
+                oninput="state.currentInvoice.discount = this.value; saveState(); render();"
+                class="w-full border rounded-lg px-3 py-2" />
+            </div>
+
+            <div class="pt-2 flex gap-2">
+              <button onclick="saveAndPrintInvoice()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg">
+                সেভ ও প্রিন্ট
+              </button>
+              <button onclick="clearCurrentInvoice()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2.5 px-3 rounded-lg">
+                ক্লিয়ার
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-xl shadow p-6 print-area">
+            <div class="flex flex-col sm:flex-row justify-between border-b pb-4 mb-4 gap-2">
+              <div>
+                <h2 class="text-2xl font-bold text-slate-900">${escapeHtml(state.shopName)}</h2>
+                <p class="text-sm text-slate-600">${escapeHtml(state.shopAddress)}</p>
+                ${state.shopPhone ? `<p class="text-sm text-slate-600">ফোন: ${escapeHtml(state.shopPhone)}</p>` : ""}
+              </div>
+              <div class="text-sm sm:text-right">
+                <p class="font-semibold">ক্যাশ মেমো / ইনভয়েস</p>
+                <p class="text-slate-600">তারিখ: ${new Date().toLocaleDateString("bn-BD")}</p>
+              </div>
+            </div>
+
+            <div class="mb-4 text-sm bg-slate-50 p-3 rounded-lg flex flex-wrap justify-between gap-2">
+              <div><strong>কাস্টমার:</strong> ${escapeHtml(state.currentInvoice.customerName || "Walk-in Customer")}</div>
+              <div><strong>মোবাইল:</strong> ${escapeHtml(state.currentInvoice.customerPhone || "—")}</div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-left">
+                    <th class="py-2 px-3">#</th>
+                    <th class="py-2 px-3">আইটেম</th>
+                    <th class="py-2 px-3 text-right">দর</th>
+                    <th class="py-2 px-3 text-right">পরিমাণ</th>
+                    <th class="py-2 px-3 text-right">মোট</th>
+                    <th class="py-2 px-3 text-center no-print">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <div class="w-full sm:w-72 space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-600">সাব-টোটাল:</span>
+                  <span class="font-medium">${formatMoney(subtotal)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">ডিসকাউন্ট:</span>
+                  <span class="font-medium text-red-600">- ${formatMoney(discount)}</span>
+                </div>
+                <div class="flex justify-between border-t pt-2 text-base font-bold text-slate-900">
+                  <span>সর্বমোট:</span>
+                  <span>${formatMoney(total)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       `;
     }
 
-    if (auth.loggedIn) {
-      showApp();
+    function renderStockTab() {
+      const stockRows = state.stock.length
+        ? state.stock
+            .map(item => `
+              <tr class="border-b">
+                <td class="py-2.5 px-3 font-medium">${escapeHtml(item.name)}</td>
+                <td class="py-2.5 px-3 text-right">${formatMoney(item.price)}</td>
+                <td class="py-2.5 px-3 text-right font-semibold ${item.qty <= 5 ? "text-red-600" : "text-slate-800"}">${item.qty}</td>
+                <td class="py-2.5 px-3 text-center space-x-1">
+                  <button onclick="adjustStockQty(${item.id}, 1)" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 rounded text-xs font-bold">+1</button>
+                  <button onclick="adjustStockQty(${item.id}, -1)" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 rounded text-xs font-bold">-1</button>
+                  <button onclick="deleteStockItem(${item.id})" class="px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs">ডিলিট</button>
+                </td>
+              </tr>
+            `)
+            .join("")
+        : `<tr><td colspan="4" class="py-6 text-center text-slate-400">স্টকে কোনো প্রোডাক্ট নেই</td></tr>`;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form onsubmit="addStockItem(event)" class="bg-white rounded-xl shadow p-5 space-y-4 h-fit">
+            <h2 class="text-lg font-bold border-b pb-2">নতুন প্রোডাক্ট যুক্ত করুন</h2>
+            <div>
+              <label class="block text-sm font-medium mb-1">প্রোডাক্টের নাম</label>
+              <input id="stock-name" type="text" required placeholder="যেমন: LED Tube Light" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">বিক্রয় মূল্য (টাকা)</label>
+              <input id="stock-price" type="number" min="0" step="any" required placeholder="0" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">পরিমাণ (Stock Qty)</label>
+              <input id="stock-qty" type="number" min="0" required placeholder="0" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg">
+              স্টকে সেভ করুন
+            </button>
+          </form>
+
+          <div class="lg:col-span-2 bg-white rounded-xl shadow p-5">
+            <h2 class="text-lg font-bold border-b pb-2 mb-4">বর্তমান স্টক তালিকা (${state.stock.length}টি আইটেম)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-left">
+                    <th class="py-2 px-3">প্রোডাক্ট</th>
+                    <th class="py-2 px-3 text-right">দর</th>
+                    <th class="py-2 px-3 text-right">স্টক</th>
+                    <th class="py-2 px-3 text-center">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody>${stockRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
     }
+
+    function renderHistoryTab() {
+      const totalSales = state.invoices.reduce((sum, inv) => sum + (Number(inv.total) || 0), 0);
+      const historyRows = state.invoices.length
+        ? state.invoices
+            .map(inv => `
+              <tr class="border-b">
+                <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(inv.id)}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(inv.date)}</td>
+                <td class="py-2.5 px-3 font-medium">${escapeHtml(inv.customerName)}</td>
+                <td class="py-2.5 px-3 text-xs">${escapeHtml(inv.items.map(i => `${i.name} (${i.qty})`).join(", "))}</td>
+                <td class="py-2.5 px-3 text-right font-bold">${formatMoney(inv.total)}</td>
+              </tr>
+            `)
+            .join("")
+        : `<tr><td colspan="5" class="py-6 text-center text-slate-400">এখনো কোনো ইনভয়েস সংরক্ষিত নেই</td></tr>`;
+
+      return `
+        <div class="bg-white rounded-xl shadow p-5 space-y-4">
+          <div class="flex flex-wrap justify-between items-center border-b pb-3 gap-2">
+            <h2 class="text-lg font-bold">সংরক্ষিত ইনভয়েস হিস্ট্রি (${state.invoices.length}টি)</h2>
+            <div class="text-sm font-semibold bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg">
+              মোট বিক্রি: ${formatMoney(totalSales)}
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-slate-100 border-b text-left">
+                  <th class="py-2 px-3">ইনভয়েস ID</th>
+                  <th class="py-2 px-3">তারিখ ও সময়</th>
+                  <th class="py-2 px-3">কাস্টমার</th>
+                  <th class="py-2 px-3">আইটেমসমূহ</th>
+                  <th class="py-2 px-3 text-right">মোট টাকা</th>
+                </tr>
+              </thead>
+              <tbody>${historyRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <header class="bg-white rounded-xl shadow p-4 mb-6 flex flex-wrap justify-between items-center gap-3 no-print">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900">${escapeHtml(state.shopName)}</h1>
+            <p class="text-xs text-slate-500">Invoice & Stock Management</p>
+          </div>
+
+          <nav class="flex flex-wrap gap-2">
+            <button onclick="setTab('invoice')" class="px-4 py-2 rounded-lg text-sm font-semibold ${state.activeTab === "invoice" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">
+              ইনভয়েস
+            </button>
+            <button onclick="setTab('stock')" class="px-4 py-2 rounded-lg text-sm font-semibold ${state.activeTab === "stock" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">
+              স্টক
+            </button>
+            <button onclick="setTab('history')" class="px-4 py-2 rounded-lg text-sm font-semibold ${state.activeTab === "history" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">
+              হিস্ট্রি
+            </button>
+          </nav>
+
+          <div class="flex gap-2">
+            <button onclick="exportBackup()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200">
+              ব্যাকআপ (JSON)
+            </button>
+            <label class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 text-slate-800 hover:bg-slate-300 cursor-pointer">
+              রিস্টোর
+              <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </header>
+
+        <main>
+          ${
+            state.activeTab === "stock"
+              ? renderStockTab()
+              : state.activeTab === "history"
+              ? renderHistoryTab()
+              : renderInvoiceTab()
+          }
+        </main>
+      `;
+    }
+
+    render();
   </script>
 </body>
 </html>
