@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -282,66 +282,66 @@
     <div class="auth-card">
       <div id="loginBox">
         <h2>AA Electronics</h2>
-        <p class="auth-sub">Invoice & Stock Management — লগইন করুন</p>
+        <p class="auth-sub">Invoice & Stock Management — Sign In</p>
         <form id="loginForm">
           <div class="form-group">
-            <label>ইউজারনেম</label>
+            <label>Username</label>
             <input type="text" id="loginUser" required placeholder="admin" />
           </div>
           <div class="form-group">
-            <label>পাসওয়ার্ড</label>
+            <label>Password</label>
             <input type="password" id="loginPass" required placeholder="1234" />
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">লগইন</button>
+          <button type="submit" class="btn btn-primary" style="width:100%">Login</button>
           <div id="loginError" class="auth-msg"></div>
         </form>
         <div class="link-row">
-          <button type="button" class="link-btn" onclick="switchAuthView('recovery')">পাসওয়ার্ড ভুলে গেছেন?</button>
-          <button type="button" class="link-btn" onclick="switchAuthView('change')">পাসওয়ার্ড পরিবর্তন</button>
+          <button type="button" class="link-btn" onclick="switchAuthView('recovery')">Forgot Password?</button>
+          <button type="button" class="link-btn" onclick="switchAuthView('change')">Change Password</button>
         </div>
         <div class="link-row" style="margin-top:8px;">
-          <button type="button" class="link-btn" style="color:var(--danger)" onclick="resetAuthToDefault()">ডিফল্ট পাসওয়ার্ড (1234) রিসেট করুন</button>
+          <button type="button" class="link-btn" style="color:var(--danger)" onclick="resetAuthToDefault()">Reset Default Password (1234)</button>
         </div>
         <p style="margin-top:12px; font-size:0.78rem; color:var(--muted);">
-          ডিফল্ট ইউজার: <strong>admin</strong> | পাসওয়ার্ড: <strong>1234</strong> | রিসেট কোড: <strong>AA2026</strong>
+          Default User: <strong>admin</strong> | Password: <strong>1234</strong> | Recovery Code: <strong>AA2026</strong>
         </p>
       </div>
 
       <div id="recoveryBox" class="hidden">
-        <h2>পাসওয়ার্ড রিকভারি</h2>
-        <p class="auth-sub">রিকভারি কোড (AA2026) দিয়ে নতুন পাসওয়ার্ড দিন</p>
+        <h2>Password Recovery</h2>
+        <p class="auth-sub">Enter recovery code (AA2026) to set a new password</p>
         <form id="recoveryForm">
           <div class="form-group">
-            <label>রিকভারি কোড</label>
+            <label>Recovery Code</label>
             <input type="text" id="recoveryCode" required placeholder="AA2026" />
           </div>
           <div class="form-group">
-            <label>নতুন পাসওয়ার্ড</label>
+            <label>New Password</label>
             <input type="password" id="newRecoveredPass" required minlength="1" />
           </div>
-          <button type="submit" class="btn btn-success" style="width:100%">পাসওয়ার্ড রিসেট করুন</button>
+          <button type="submit" class="btn btn-success" style="width:100%">Reset Password</button>
         </form>
         <div class="link-row">
-          <button type="button" class="link-btn" onclick="switchAuthView('login')">লগইনে ফিরে যান</button>
+          <button type="button" class="link-btn" onclick="switchAuthView('login')">Back to Login</button>
         </div>
       </div>
 
       <div id="changePassBox" class="hidden">
-        <h2>পাসওয়ার্ড পরিবর্তন</h2>
-        <p class="auth-sub">বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড সেট করুন</p>
+        <h2>Change Password</h2>
+        <p class="auth-sub">Enter current password and set a new password</p>
         <form id="changePassForm">
           <div class="form-group">
-            <label>বর্তমান পাসওয়ার্ড</label>
+            <label>Current Password</label>
             <input type="password" id="currentPass" required />
           </div>
           <div class="form-group">
-            <label>নতুন পাসওয়ার্ড</label>
+            <label>New Password</label>
             <input type="password" id="updatedPass" required minlength="1" />
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">আপডেট করুন</button>
+          <button type="submit" class="btn btn-primary" style="width:100%">Update Password</button>
         </form>
         <div class="link-row">
-          <button type="button" class="link-btn" onclick="switchAuthView('login')">লগইনে ফিরে যান</button>
+          <button type="button" class="link-btn" onclick="switchAuthView('login')">Back to Login</button>
         </div>
       </div>
     </div>
@@ -353,43 +353,43 @@
         <h1>AA Electronics</h1>
         <p>Invoice, Stock & Accounts</p>
       </div>
-      <button class="nav-btn active" data-tab="dashboard" onclick="openTab('dashboard')">ড্যাশবোর্ড</button>
-      <button class="nav-btn" data-tab="invoice" onclick="openTab('invoice')">নতুন ইনভয়েস / বিল</button>
-      <button class="nav-btn" data-tab="invoicesList" onclick="openTab('invoicesList')">ইনভয়েস লিস্ট ও বাকি</button>
-      <button class="nav-btn" data-tab="stock" onclick="openTab('stock')">স্টক / প্রোডাক্ট</button>
-      <button class="nav-btn" data-tab="expenses" onclick="openTab('expenses')">অন্যান্য খরচ</button>
-      <button class="nav-btn" data-tab="balance" onclick="openTab('balance')">ব্যালেন্স শিট</button>
+      <button class="nav-btn active" data-tab="dashboard" onclick="openTab('dashboard')">Dashboard</button>
+      <button class="nav-btn" data-tab="invoice" onclick="openTab('invoice')">New Invoice</button>
+      <button class="nav-btn" data-tab="invoicesList" onclick="openTab('invoicesList')">Invoices & Due</button>
+      <button class="nav-btn" data-tab="stock" onclick="openTab('stock')">Stock / Products</button>
+      <button class="nav-btn" data-tab="expenses" onclick="openTab('expenses')">Other Expenses</button>
+      <button class="nav-btn" data-tab="balance" onclick="openTab('balance')">Balance Sheet</button>
 
       <div class="sidebar-footer">
-        <button class="btn btn-outline btn-sm" onclick="exportDataJSON()">ব্যাকআপ ডাউনলোড (JSON)</button>
-        <button class="btn btn-danger btn-sm" onclick="logoutApp()">লগআউট</button>
+        <button class="btn btn-outline btn-sm" onclick="exportDataJSON()">Download Backup (JSON)</button>
+        <button class="btn btn-danger btn-sm" onclick="logoutApp()">Logout</button>
       </div>
     </aside>
 
     <main class="main">
       <div class="topbar">
-        <h2 id="pageTitle">ড্যাশবোর্ড</h2>
+        <h2 id="pageTitle">Dashboard</h2>
         <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="openTab('invoice')">+ নতুন ইনভয়েস</button>
-          <button class="btn btn-outline btn-sm" onclick="window.print()">প্রিন্ট / PDF</button>
+          <button class="btn btn-primary btn-sm" onclick="openTab('invoice')">+ New Invoice</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
         </div>
       </div>
 
       <section id="tab-dashboard" class="tab-section">
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">মোট বিক্রি (Invoices)</div><div class="stat-value" id="statTotalSales">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">নগদ / আদায়কৃত টাকা</div><div class="stat-value" id="statCollected" style="color:var(--success)">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">মোট বাকি (Due)</div><div class="stat-value" id="statDue" style="color:var(--danger)">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">মোট খরচ (Expenses)</div><div class="stat-value" id="statExpenses" style="color:var(--warning)">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">স্টক মূল্য (ক্রয়মূল্যে)</div><div class="stat-value" id="statStockVal">৳0</div></div>
+          <div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value" id="statTotalSales">৳0</div></div>
+          <div class="stat-card"><div class="stat-label">Collected Amount</div><div class="stat-value" id="statCollected" style="color:var(--success)">৳0</div></div>
+          <div class="stat-card"><div class="stat-label">Total Due</div><div class="stat-value" id="statDue" style="color:var(--danger)">৳0</div></div>
+          <div class="stat-card"><div class="stat-label">Other Expenses</div><div class="stat-value" id="statExpenses" style="color:var(--warning)">৳0</div></div>
+          <div class="stat-card"><div class="stat-label">Stock Value (Cost)</div><div class="stat-value" id="statStockVal">৳0</div></div>
         </div>
 
         <div class="card">
-          <h3>সাম্প্রতিক ইনভয়েসসমূহ</h3>
+          <h3>Recent Invoices</h3>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>ইনভয়েস নং</th><th>তারিখ</th><th>কাস্টমার</th><th>মোট</th><th>বাকি</th><th>স্ট্যাটাস</th></tr>
+                <tr><th>Invoice #</th><th>Date</th><th>Customer</th><th>Total</th><th>Due</th><th>Status</th></tr>
               </thead>
               <tbody id="recentInvoicesBody"></tbody>
             </table>
@@ -399,39 +399,39 @@
 
       <section id="tab-invoice" class="tab-section hidden">
         <div class="card no-print">
-          <h3>নতুন ইনভয়েস তৈরি করুন</h3>
+          <h3>Create New Invoice</h3>
           <div class="grid-3">
-            <div class="form-group"><label>কাস্টমারের নাম</label><input type="text" id="invCustomerName" placeholder="কাস্টমারের নাম" /></div>
-            <div class="form-group"><label>মোবাইল নম্বর</label><input type="text" id="invCustomerPhone" placeholder="01XXXXXXXXX" /></div>
-            <div class="form-group"><label>তারিখ</label><input type="date" id="invDate" /></div>
+            <div class="form-group"><label>Customer Name</label><input type="text" id="invCustomerName" placeholder="Customer name" /></div>
+            <div class="form-group"><label>Phone Number</label><input type="text" id="invCustomerPhone" placeholder="01XXXXXXXXX" /></div>
+            <div class="form-group"><label>Date</label><input type="date" id="invDate" /></div>
           </div>
 
           <div class="grid-3">
-            <div class="form-group"><label>প্রোডাক্ট সিলেক্ট করুন</label><select id="invProductSelect" onchange="syncSelectedProductPrice()"></select></div>
-            <div class="form-group"><label>পরিমাণ (Qty)</label><input type="number" id="invQty" min="1" value="1" /></div>
-            <div class="form-group"><label>বিক্রয় দর (একক)</label><input type="number" id="invUnitPrice" min="0" value="0" /></div>
+            <div class="form-group"><label>Select Product</label><select id="invProductSelect" onchange="syncSelectedProductPrice()"></select></div>
+            <div class="form-group"><label>Quantity (Qty)</label><input type="number" id="invQty" min="1" value="1" /></div>
+            <div class="form-group"><label>Unit Price</label><input type="number" id="invUnitPrice" min="0" value="0" /></div>
           </div>
 
           <div style="margin-bottom:14px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="addItemToDraft()">+ আইটেম যোগ করুন</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addItemToDraft()">+ Add Item</button>
           </div>
 
           <div class="table-wrap" style="margin-bottom:14px;">
             <table>
-              <thead><tr><th>প্রোডাক্ট</th><th>পরিমাণ</th><th>দর</th><th>মোট</th><th>অ্যাকশন</th></tr></thead>
+              <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Action</th></tr></thead>
               <tbody id="draftItemsBody"></tbody>
             </table>
           </div>
 
           <div class="grid-3">
-            <div class="form-group"><label>ডিসকাউন্ট (৳)</label><input type="number" id="invDiscount" min="0" value="0" oninput="recalcDraftSummary()" /></div>
-            <div class="form-group"><label>জমা / পরিশোধ (৳)</label><input type="number" id="invPaid" min="0" value="0" oninput="recalcDraftSummary()" /></div>
-            <div class="form-group"><label>নোট / ওয়ারেন্টি</label><input type="text" id="invNote" placeholder="যেমন: ওয়ারেন্টি নিয়ম অনুযায়ী" /></div>
+            <div class="form-group"><label>Discount (৳)</label><input type="number" id="invDiscount" min="0" value="0" oninput="recalcDraftSummary()" /></div>
+            <div class="form-group"><label>Paid Amount (৳)</label><input type="number" id="invPaid" min="0" value="0" oninput="recalcDraftSummary()" /></div>
+            <div class="form-group"><label>Note / Warranty</label><input type="text" id="invNote" placeholder="Warranty & terms note" /></div>
           </div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-success" onclick="saveInvoice()">ইনভয়েস সেভ ও স্টক আপডেট</button>
-            <button type="button" class="btn btn-primary" onclick="window.print()">ইনভয়েস প্রিন্ট / PDF</button>
+            <button type="button" class="btn btn-success" onclick="saveInvoice()">Save Invoice & Update Stock</button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
           </div>
         </div>
 
@@ -439,30 +439,30 @@
           <div class="inv-head">
             <div>
               <h2 style="color:var(--primary)">AA Electronics</h2>
-              <p style="font-size:0.85rem; color:var(--muted)">ইলেকট্রনিক্স ও হোম অ্যাপ্লায়েন্সেস</p>
+              <p style="font-size:0.85rem; color:var(--muted)">Electronics & Home Appliances</p>
             </div>
             <div style="text-align:right; font-size:0.86rem;">
-              <div><strong>ইনভয়েস:</strong> <span id="prevInvNo">INV-NEW</span></div>
-              <div><strong>তারিখ:</strong> <span id="prevInvDate">-</span></div>
-              <div><strong>কাস্টমার:</strong> <span id="prevCustName">-</span></div>
-              <div><strong>মোবাইল:</strong> <span id="prevCustPhone">-</span></div>
+              <div><strong>Invoice:</strong> <span id="prevInvNo">INV-NEW</span></div>
+              <div><strong>Date:</strong> <span id="prevInvDate">-</span></div>
+              <div><strong>Customer:</strong> <span id="prevCustName">-</span></div>
+              <div><strong>Phone:</strong> <span id="prevCustPhone">-</span></div>
             </div>
           </div>
 
           <div class="table-wrap">
             <table>
-              <thead><tr><th>#</th><th>বিবরণ</th><th>পরিমাণ</th><th>একক দর</th><th>মোট</th></tr></thead>
+              <thead><tr><th>#</th><th>Item Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
               <tbody id="prevItemsBody"></tbody>
             </table>
           </div>
 
           <div class="inv-summary">
             <table class="inv-summary-table">
-              <tr><td>সাব-টোটাল</td><td style="text-align:right" id="prevSubtotal">৳0</td></tr>
-              <tr><td>ডিসকাউন্ট</td><td style="text-align:right" id="prevDiscount">৳0</td></tr>
-              <tr><td><strong>সর্বমোট</strong></td><td style="text-align:right"><strong id="prevGrandTotal">৳0</strong></td></tr>
-              <tr><td>জমা</td><td style="text-align:right" id="prevPaid">৳0</td></tr>
-              <tr><td><strong>বাকি</strong></td><td style="text-align:right"><strong id="prevDue" style="color:var(--danger)">৳0</strong></td></tr>
+              <tr><td>Subtotal</td><td style="text-align:right" id="prevSubtotal">৳0</td></tr>
+              <tr><td>Discount</td><td style="text-align:right" id="prevDiscount">৳0</td></tr>
+              <tr><td><strong>Grand Total</strong></td><td style="text-align:right"><strong id="prevGrandTotal">৳0</strong></td></tr>
+              <tr><td>Paid</td><td style="text-align:right" id="prevPaid">৳0</td></tr>
+              <tr><td><strong>Due</strong></td><td style="text-align:right"><strong id="prevDue" style="color:var(--danger)">৳0</strong></td></tr>
             </table>
           </div>
           <p id="prevNote" style="margin-top:12px; font-size:0.84rem; color:var(--muted);"></p>
@@ -471,13 +471,13 @@
 
       <section id="tab-invoicesList" class="tab-section hidden">
         <div class="card">
-          <h3>সকল ইনভয়েস ও বাকি আদায়</h3>
+          <h3>All Invoices & Due Collection</h3>
           <div class="form-group" style="max-width:320px;">
-            <input type="text" id="searchInvoiceInput" placeholder="ইনভয়েস নং বা কাস্টমার খুঁজুন..." oninput="renderInvoicesList()" />
+            <input type="text" id="searchInvoiceInput" placeholder="Search invoice # or customer..." oninput="renderInvoicesList()" />
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>ইনভয়েস নং</th><th>তারিখ</th><th>কাস্টমার</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>অ্যাকশন</th></tr></thead>
+              <thead><tr><th>Invoice #</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Action</th></tr></thead>
               <tbody id="allInvoicesBody"></tbody>
             </table>
           </div>
@@ -486,22 +486,22 @@
 
       <section id="tab-stock" class="tab-section hidden">
         <div class="card">
-          <h3>নতুন প্রোডাক্ট যোগ / স্টক আপডেট</h3>
+          <h3>Add Product / Update Stock</h3>
           <form id="stockForm" class="grid-3">
-            <div class="form-group"><label>প্রোডাক্টের নাম</label><input type="text" id="prodName" required placeholder="যেমন: Ceiling Fan" /></div>
-            <div class="form-group"><label>ক্যাটাগরি</label><input type="text" id="prodCategory" placeholder="Fan / Kitchen / Light" /></div>
-            <div class="form-group"><label>পরিমাণ (Stock Qty)</label><input type="number" id="prodQty" required min="0" value="1" /></div>
-            <div class="form-group"><label>ক্রয়মূল্য (৳)</label><input type="number" id="prodCost" required min="0" value="0" /></div>
-            <div class="form-group"><label>বিক্রয়মূল্য (৳)</label><input type="number" id="prodPrice" required min="0" value="0" /></div>
-            <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">স্টকে যোগ করুন</button></div>
+            <div class="form-group"><label>Product Name</label><input type="text" id="prodName" required placeholder="e.g. Ceiling Fan" /></div>
+            <div class="form-group"><label>Category</label><input type="text" id="prodCategory" placeholder="Fan / Kitchen / Light" /></div>
+            <div class="form-group"><label>Quantity (Stock Qty)</label><input type="number" id="prodQty" required min="0" value="1" /></div>
+            <div class="form-group"><label>Cost Price (৳)</label><input type="number" id="prodCost" required min="0" value="0" /></div>
+            <div class="form-group"><label>Selling Price (৳)</label><input type="number" id="prodPrice" required min="0" value="0" /></div>
+            <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Add to Stock</button></div>
           </form>
         </div>
 
         <div class="card">
-          <h3>বর্তমান স্টক তালিকা</h3>
+          <h3>Current Stock List</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>প্রোডাক্ট</th><th>ক্যাটাগরি</th><th>স্টক</th><th>ক্রয়মূল্য</th><th>বিক্রয়মূল্য</th><th>স্টক ভ্যালু</th><th>অ্যাকশন</th></tr></thead>
+              <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Cost</th><th>Price</th><th>Stock Value</th><th>Action</th></tr></thead>
               <tbody id="stockTableBody"></tbody>
             </table>
           </div>
@@ -510,20 +510,20 @@
 
       <section id="tab-expenses" class="tab-section hidden">
         <div class="card">
-          <h3>নতুন খরচ যোগ করুন</h3>
+          <h3>Add Expense</h3>
           <form id="expenseForm" class="grid-3">
-            <div class="form-group"><label>খরচের খাত / বিবরণ</label><input type="text" id="expTitle" required placeholder="দোকান ভাড়া / বিদ্যুৎ বিল" /></div>
-            <div class="form-group"><label>টাকার পরিমাণ (৳)</label><input type="number" id="expAmount" required min="1" /></div>
-            <div class="form-group"><label>তারিখ</label><input type="date" id="expDate" required /></div>
-            <div class="form-group" style="grid-column:1/-1; max-width:200px;"><button type="submit" class="btn btn-warning">খরচ সেভ করুন</button></div>
+            <div class="form-group"><label>Expense Title / Description</label><input type="text" id="expTitle" required placeholder="Shop rent / Electricity bill" /></div>
+            <div class="form-group"><label>Amount (৳)</label><input type="number" id="expAmount" required min="1" /></div>
+            <div class="form-group"><label>Date</label><input type="date" id="expDate" required /></div>
+            <div class="form-group" style="grid-column:1/-1; max-width:200px;"><button type="submit" class="btn btn-warning">Save Expense</button></div>
           </form>
         </div>
 
         <div class="card">
-          <h3>খরচের তালিকা</h3>
+          <h3>Expense List</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>পরিমাণ</th><th>অ্যাকশন</th></tr></thead>
+              <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead>
               <tbody id="expensesTableBody"></tbody>
             </table>
           </div>
@@ -532,10 +532,10 @@
 
       <section id="tab-balance" class="tab-section hidden">
         <div class="card">
-          <h3>ব্যালেন্স শিট সারসংক্ষেপ</h3>
+          <h3>Balance Sheet Summary</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>বিবরণ</th><th style="text-align:right">পরিমাণ (৳)</th></tr></thead>
+              <thead><tr><th>Particulars</th><th style="text-align:right">Amount (৳)</th></tr></thead>
               <tbody id="balanceSheetBody"></tbody>
             </table>
           </div>
@@ -560,461 +560,4 @@
         { id: 1, name: "Ceiling Fan", category: "Fan", qty: 15, cost: 2200, price: 2650 },
         { id: 2, name: "Electric Rice Cooker", category: "Kitchen", qty: 10, cost: 1650, price: 2050 },
         { id: 3, name: "LED Bulb 15W", category: "Light", qty: 40, cost: 95, price: 140 },
-        { id: 4, name: "Dry Iron", category: "Appliance", qty: 12, cost: 900, price: 1200 }
-      ],
-      invoices: [],
-      expenses: []
-    };
-
-    let db = loadDB();
-    let draftItems = [];
-
-    function loadDB() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultDB);
-        const parsed = JSON.parse(raw);
-        const mergedAuth = { ...defaultDB.auth, ...(parsed.auth || {}) };
-        if (!mergedAuth.password && mergedAuth.passwordHash) {
-          try { mergedAuth.password = atob(mergedAuth.passwordHash); } catch (_) { mergedAuth.password = "1234"; }
-        }
-        return { ...structuredClone(defaultDB), ...parsed, auth: mergedAuth };
-      } catch (_) {
-        return structuredClone(defaultDB);
-      }
-    }
-
-    function saveDB() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-
-    function formatBDT(num) {
-      return "৳" + (Number(num) || 0).toLocaleString("en-IN");
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.add("hidden"), 2500);
-    }
-
-    function switchAuthView(view) {
-      document.getElementById("loginError").textContent = "";
-      document.getElementById("loginBox").classList.toggle("hidden", view !== "login");
-      document.getElementById("recoveryBox").classList.toggle("hidden", view !== "recovery");
-      document.getElementById("changePassBox").classList.toggle("hidden", view !== "change");
-    }
-
-    function resetAuthToDefault() {
-      db.auth.username = "admin";
-      db.auth.password = "1234";
-      db.auth.recoveryCode = "AA2026";
-      db.auth.loggedIn = false;
-      saveDB();
-      document.getElementById("loginUser").value = "admin";
-      document.getElementById("loginPass").value = "1234";
-      document.getElementById("loginError").style.color = "var(--success)";
-      document.getElementById("loginError").textContent = "ডিফল্ট পাসওয়ার্ড (1234) রিসেট হয়েছে। লগইনে ক্লিক করুন।";
-    }
-
-    function checkAuthScreen() {
-      const logged = !!db.auth.loggedIn;
-      document.getElementById("authScreen").classList.toggle("hidden", logged);
-      document.getElementById("appShell").classList.toggle("hidden", !logged);
-      if (logged) {
-        initDates();
-        renderAll();
-      }
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value.trim();
-      const errEl = document.getElementById("loginError");
-      if (u === (db.auth.username || "admin") && p === String(db.auth.password || "1234")) {
-        errEl.textContent = "";
-        db.auth.loggedIn = true;
-        saveDB();
-        checkAuthScreen();
-        showToast("সফলভাবে লগইন হয়েছে");
-      } else {
-        errEl.style.color = "var(--danger)";
-        errEl.textContent = "ভুল ইউজারনেম বা পাসওয়ার্ড! (ডিফল্ট: admin / 1234)";
-      }
-    });
-
-    document.getElementById("recoveryForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const code = document.getElementById("recoveryCode").value.trim();
-      const newP = document.getElementById("newRecoveredPass").value.trim();
-      if (code === (db.auth.recoveryCode || "AA2026") && newP) {
-        db.auth.password = newP;
-        saveDB();
-        showToast("নতুন পাসওয়ার্ড সেট হয়েছে");
-        switchAuthView("login");
-      } else {
-        showToast("রিকভারি কোড সঠিক নয়");
-      }
-    });
-
-    document.getElementById("changePassForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const cur = document.getElementById("currentPass").value.trim();
-      const upd = document.getElementById("updatedPass").value.trim();
-      if (cur === String(db.auth.password) && upd) {
-        db.auth.password = upd;
-        saveDB();
-        showToast("পাসওয়ার্ড পরিবর্তন হয়েছে");
-        switchAuthView("login");
-      } else {
-        showToast("বর্তমান পাসওয়ার্ড ভুল");
-      }
-    });
-
-    function logoutApp() {
-      db.auth.loggedIn = false;
-      saveDB();
-      checkAuthScreen();
-    }
-
-    const tabTitles = {
-      dashboard: "ড্যাশবোর্ড",
-      invoice: "নতুন ইনভয়েস / বিল",
-      invoicesList: "ইনভয়েস লিস্ট ও বাকি",
-      stock: "স্টক / প্রোডাক্ট",
-      expenses: "অন্যান্য খরচ",
-      balance: "ব্যালেন্স শিট"
-    };
-
-    function openTab(tabName) {
-      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
-      document.getElementById("tab-" + tabName).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
-      document.getElementById("pageTitle").textContent = tabTitles[tabName] || "AA Electronics";
-      renderAll();
-    }
-
-    function initDates() {
-      const today = new Date().toISOString().slice(0, 10);
-      if (!document.getElementById("invDate").value) document.getElementById("invDate").value = today;
-      if (!document.getElementById("expDate").value) document.getElementById("expDate").value = today;
-    }
-
-    document.getElementById("stockForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const name = document.getElementById("prodName").value.trim();
-      const category = document.getElementById("prodCategory").value.trim() || "General";
-      const qty = Number(document.getElementById("prodQty").value) || 0;
-      const cost = Number(document.getElementById("prodCost").value) || 0;
-      const price = Number(document.getElementById("prodPrice").value) || 0;
-
-      const existing = db.stock.find(item => item.name.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        existing.qty += qty;
-        existing.cost = cost;
-        existing.price = price;
-        existing.category = category;
-      } else {
-        db.stock.push({ id: Date.now(), name, category, qty, cost, price });
-      }
-      saveDB();
-      this.reset();
-      document.getElementById("prodQty").value = 1;
-      renderAll();
-      showToast("স্টক আপডেট হয়েছে");
-    });
-
-    function adjustStock(id, delta) {
-      const item = db.stock.find(s => s.id === id);
-      if (!item) return;
-      item.qty = Math.max(0, item.qty + delta);
-      saveDB();
-      renderAll();
-    }
-
-    function deleteStockItem(id) {
-      db.stock = db.stock.filter(s => s.id !== id);
-      saveDB();
-      renderAll();
-      showToast("প্রোডাক্ট ডিলিট হয়েছে");
-    }
-
-    function renderStock() {
-      const select = document.getElementById("invProductSelect");
-      select.innerHTML = `<option value="">-- প্রোডাক্ট নির্বাচন করুন --</option>` +
-        db.stock.map(s => `<option value="${s.id}" ${s.qty <= 0 ? "disabled" : ""}>${s.name} (স্টক: ${s.qty}) — ${formatBDT(s.price)}</option>`).join("");
-
-      const tbody = document.getElementById("stockTableBody");
-      if (!db.stock.length) {
-        tbody.innerHTML = `<tr><td colspan="7">কোনো প্রোডাক্ট নেই</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = db.stock.map(s => {
-        const badge = s.qty <= 3 ? `<span class="badge badge-low">কম স্টক</span>` : "";
-        return `
-          <tr>
-            <td><strong>${s.name}</strong> ${badge}</td>
-            <td>${s.category}</td>
-            <td>${s.qty}</td>
-            <td>${formatBDT(s.cost)}</td>
-            <td>${formatBDT(s.price)}</td>
-            <td>${formatBDT(s.qty * s.cost)}</td>
-            <td>
-              <button class="btn btn-outline btn-sm" onclick="adjustStock(${s.id}, 1)">+1</button>
-              <button class="btn btn-outline btn-sm" onclick="adjustStock(${s.id}, -1)">-1</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteStockItem(${s.id})">মুছুন</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function syncSelectedProductPrice() {
-      const id = Number(document.getElementById("invProductSelect").value);
-      const item = db.stock.find(s => s.id === id);
-      if (item) document.getElementById("invUnitPrice").value = item.price;
-    }
-
-    function addItemToDraft() {
-      const prodId = Number(document.getElementById("invProductSelect").value);
-      const qty = Number(document.getElementById("invQty").value) || 0;
-      const price = Number(document.getElementById("invUnitPrice").value) || 0;
-      if (!prodId || qty <= 0) return showToast("সঠিক প্রোডাক্ট ও পরিমাণ দিন");
-
-      const prod = db.stock.find(s => s.id === prodId);
-      if (!prod) return;
-      if (qty > prod.qty) return showToast(`স্টকে মাত্র ${prod.qty}টি আছে`);
-
-      const existing = draftItems.find(d => d.productId === prodId);
-      if (existing) {
-        if (existing.qty + qty > prod.qty) return showToast("স্টকের চেয়ে বেশি পরিমাণ দেওয়া যাচ্ছে না");
-        existing.qty += qty;
-        existing.price = price;
-      } else {
-        draftItems.push({ productId: prodId, name: prod.name, qty, price });
-      }
-      recalcDraftSummary();
-    }
-
-    function removeDraftItem(idx) {
-      draftItems.splice(idx, 1);
-      recalcDraftSummary();
-    }
-
-    function recalcDraftSummary() {
-      const tbody = document.getElementById("draftItemsBody");
-      const prevBody = document.getElementById("prevItemsBody");
-      if (!draftItems.length) {
-        tbody.innerHTML = `<tr><td colspan="5">কোনো আইটেম যুক্ত হয়নি</td></tr>`;
-        prevBody.innerHTML = `<tr><td colspan="5">কোনো আইটেম নেই</td></tr>`;
-      } else {
-        tbody.innerHTML = draftItems.map((item, idx) => `
-          <tr>
-            <td>${item.name}</td><td>${item.qty}</td><td>${formatBDT(item.price)}</td><td>${formatBDT(item.qty * item.price)}</td>
-            <td><button class="btn btn-danger btn-sm" onclick="removeDraftItem(${idx})">বাদ</button></td>
-          </tr>
-        `).join("");
-        prevBody.innerHTML = draftItems.map((item, idx) => `
-          <tr><td>${idx + 1}</td><td>${item.name}</td><td>${item.qty}</td><td>${formatBDT(item.price)}</td><td>${formatBDT(item.qty * item.price)}</td></tr>
-        `).join("");
-      }
-
-      const subtotal = draftItems.reduce((sum, i) => sum + i.qty * i.price, 0);
-      const discount = Number(document.getElementById("invDiscount").value) || 0;
-      const paid = Number(document.getElementById("invPaid").value) || 0;
-      const grandTotal = Math.max(0, subtotal - discount);
-      const due = Math.max(0, grandTotal - paid);
-
-      document.getElementById("prevSubtotal").textContent = formatBDT(subtotal);
-      document.getElementById("prevDiscount").textContent = formatBDT(discount);
-      document.getElementById("prevGrandTotal").textContent = formatBDT(grandTotal);
-      document.getElementById("prevPaid").textContent = formatBDT(paid);
-      document.getElementById("prevDue").textContent = formatBDT(due);
-      document.getElementById("prevInvDate").textContent = document.getElementById("invDate").value || "-";
-      document.getElementById("prevCustName").textContent = document.getElementById("invCustomerName").value.trim() || "Walk-in Customer";
-      document.getElementById("prevCustPhone").textContent = document.getElementById("invCustomerPhone").value.trim() || "-";
-      document.getElementById("prevNote").textContent = document.getElementById("invNote").value.trim();
-    }
-
-    function saveInvoice() {
-      if (!draftItems.length) return showToast("অন্তত ১টি প্রোডাক্ট যোগ করুন");
-      const subtotal = draftItems.reduce((sum, i) => sum + i.qty * i.price, 0);
-      const discount = Number(document.getElementById("invDiscount").value) || 0;
-      const paid = Number(document.getElementById("invPaid").value) || 0;
-      const grandTotal = Math.max(0, subtotal - discount);
-      const due = Math.max(0, grandTotal - paid);
-
-      for (const item of draftItems) {
-        const prod = db.stock.find(s => s.id === item.productId);
-        if (prod) prod.qty = Math.max(0, prod.qty - item.qty);
-      }
-
-      const invNo = "INV-" + String(db.invoices.length + 1001);
-      db.invoices.unshift({
-        id: Date.now(),
-        invNo,
-        date: document.getElementById("invDate").value || new Date().toISOString().slice(0, 10),
-        customerName: document.getElementById("invCustomerName").value.trim() || "Walk-in Customer",
-        customerPhone: document.getElementById("invCustomerPhone").value.trim() || "-",
-        note: document.getElementById("invNote").value.trim(),
-        items: structuredClone(draftItems),
-        subtotal, discount, grandTotal, paid, due
-      });
-      saveDB();
-
-      document.getElementById("prevInvNo").textContent = invNo;
-      draftItems = [];
-      document.getElementById("invCustomerName").value = "";
-      document.getElementById("invCustomerPhone").value = "";
-      document.getElementById("invDiscount").value = 0;
-      document.getElementById("invPaid").value = 0;
-      document.getElementById("invNote").value = "";
-      recalcDraftSummary();
-      renderAll();
-      showToast(`${invNo} সেভ হয়েছে`);
-    }
-
-    function collectDue(invId) {
-      const inv = db.invoices.find(x => x.id === invId);
-      if (!inv || inv.due <= 0) return;
-      const input = prompt(`বাকি আছে ${formatBDT(inv.due)}। কত টাকা জমা নেওয়া হচ্ছে?`, inv.due);
-      if (input === null) return;
-      const amt = Number(input);
-      if (isNaN(amt) || amt <= 0) return showToast("সঠিক পরিমাণ লিখুন");
-      const payAmt = Math.min(inv.due, amt);
-      inv.paid += payAmt;
-      inv.due = Math.max(0, inv.grandTotal - inv.paid);
-      saveDB();
-      renderAll();
-      showToast(`${formatBDT(payAmt)} জমা নেওয়া হয়েছে`);
-    }
-
-    function viewInvoiceInPreview(invId) {
-      const inv = db.invoices.find(x => x.id === invId);
-      if (!inv) return;
-      draftItems = structuredClone(inv.items);
-      document.getElementById("prevInvNo").textContent = inv.invNo;
-      document.getElementById("invDate").value = inv.date;
-      document.getElementById("invCustomerName").value = inv.customerName;
-      document.getElementById("invCustomerPhone").value = inv.customerPhone;
-      document.getElementById("invDiscount").value = inv.discount;
-      document.getElementById("invPaid").value = inv.paid;
-      document.getElementById("invNote").value = inv.note || "";
-      openTab("invoice");
-      recalcDraftSummary();
-    }
-
-    function renderInvoicesList() {
-      const q = (document.getElementById("searchInvoiceInput").value || "").toLowerCase();
-      const filtered = db.invoices.filter(inv => inv.invNo.toLowerCase().includes(q) || inv.customerName.toLowerCase().includes(q));
-      const tbody = document.getElementById("allInvoicesBody");
-      if (!filtered.length) return (tbody.innerHTML = `<tr><td colspan="7">কোনো ইনভয়েস পাওয়া যায়নি</td></tr>`);
-      tbody.innerHTML = filtered.map(inv => `
-        <tr>
-          <td><strong>${inv.invNo}</strong></td>
-          <td>${inv.date}</td>
-          <td>${inv.customerName}<br><small style="color:var(--muted)">${inv.customerPhone}</small></td>
-          <td>${formatBDT(inv.grandTotal)}</td>
-          <td>${formatBDT(inv.paid)}</td>
-          <td style="color:${inv.due > 0 ? "var(--danger)" : "var(--success)"}; font-weight:700">${formatBDT(inv.due)}</td>
-          <td>
-            <button class="btn btn-outline btn-sm" onclick="viewInvoiceInPreview(${inv.id})">দেখুন</button>
-            ${inv.due > 0 ? `<button class="btn btn-success btn-sm" onclick="collectDue(${inv.id})">বাকি আদায়</button>` : ""}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    document.getElementById("expenseForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const title = document.getElementById("expTitle").value.trim();
-      const amount = Number(document.getElementById("expAmount").value) || 0;
-      const date = document.getElementById("expDate").value;
-      if (!title || amount <= 0) return;
-      db.expenses.unshift({ id: Date.now(), title, amount, date });
-      saveDB();
-      this.reset();
-      initDates();
-      renderAll();
-      showToast("খরচ যুক্ত হয়েছে");
-    });
-
-    function deleteExpense(id) {
-      db.expenses = db.expenses.filter(e => e.id !== id);
-      saveDB();
-      renderAll();
-      showToast("খরচ মুছে ফেলা হয়েছে");
-    }
-
-    function renderExpenses() {
-      const tbody = document.getElementById("expensesTableBody");
-      if (!db.expenses.length) return (tbody.innerHTML = `<tr><td colspan="4">কোনো খরচের হিসাব নেই</td></tr>`);
-      tbody.innerHTML = db.expenses.map(exp => `
-        <tr><td>${exp.date}</td><td>${exp.title}</td><td>${formatBDT(exp.amount)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteExpense(${exp.id})">মুছুন</button></td></tr>
-      `).join("");
-    }
-
-    function renderDashboardAndBalance() {
-      const totalSales = db.invoices.reduce((s, i) => s + (i.grandTotal || 0), 0);
-      const totalCollected = db.invoices.reduce((s, i) => s + (i.paid || 0), 0);
-      const totalDue = db.invoices.reduce((s, i) => s + (i.due || 0), 0);
-      const totalExpenses = db.expenses.reduce((s, e) => s + (e.amount || 0), 0);
-      const stockValue = db.stock.reduce((s, item) => s + (item.qty || 0) * (item.cost || 0), 0);
-      const netCashPosition = totalCollected - totalExpenses;
-
-      document.getElementById("statTotalSales").textContent = formatBDT(totalSales);
-      document.getElementById("statCollected").textContent = formatBDT(totalCollected);
-      document.getElementById("statDue").textContent = formatBDT(totalDue);
-      document.getElementById("statExpenses").textContent = formatBDT(totalExpenses);
-      document.getElementById("statStockVal").textContent = formatBDT(stockValue);
-
-      const recentBody = document.getElementById("recentInvoicesBody");
-      const recent = db.invoices.slice(0, 6);
-      if (!recent.length) {
-        recentBody.innerHTML = `<tr><td colspan="6">এখনো কোনো ইনভয়েস তৈরি হয়নি</td></tr>`;
-      } else {
-        recentBody.innerHTML = recent.map(inv => `
-          <tr>
-            <td>${inv.invNo}</td><td>${inv.date}</td><td>${inv.customerName}</td>
-            <td>${formatBDT(inv.grandTotal)}</td><td>${formatBDT(inv.due)}</td>
-            <td>${inv.due <= 0 ? `<span class="badge badge-paid">পরিশোধিত</span>` : `<span class="badge badge-due">বাকি</span>`}</td>
-          </tr>
-        `).join("");
-      }
-
-      document.getElementById("balanceSheetBody").innerHTML = `
-        <tr><td>মোট ইনভয়েস বিক্রি</td><td style="text-align:right">${formatBDT(totalSales)}</td></tr>
-        <tr><td>মোট আদায়কৃত টাকা (Cash/Received)</td><td style="text-align:right; color:var(--success)">${formatBDT(totalCollected)}</td></tr>
-        <tr><td>কাস্টমারের কাছে মোট বাকি (Receivable)</td><td style="text-align:right; color:var(--danger)">${formatBDT(totalDue)}</td></tr>
-        <tr><td>বর্তমান স্টক মূল্য (ক্রয়মূল্যে)</td><td style="text-align:right">${formatBDT(stockValue)}</td></tr>
-        <tr><td>মোট অন্যান্য খরচ</td><td style="text-align:right; color:var(--warning)">- ${formatBDT(totalExpenses)}</td></tr>
-        <tr><td><strong>নগদ আদায় বনাম খরচ (Net Cash)</strong></td><td style="text-align:right"><strong>${formatBDT(netCashPosition)}</strong></td></tr>
-      `;
-    }
-
-    function exportDataJSON() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `aa-electronics-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("ব্যাকআপ ফাইল ডাউনলোড হয়েছে");
-    }
-
-    function renderAll() {
-      renderStock();
-      recalcDraftSummary();
-      renderInvoicesList();
-      renderExpenses();
-      renderDashboardAndBalance();
-    }
-
-    checkAuthScreen();
-  </script>
-</body>
-</html>
+        { id: 4, name: "Dry Iron", category: "Appliance", qty:
