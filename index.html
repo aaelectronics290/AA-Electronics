@@ -4,560 +4,428 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AA Electronics — Invoice & Stock Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #182230;
-      --muted: #64748b;
-      --primary: #0f4c81;
-      --primary-dark: #09355c;
-      --accent: #0ea5e9;
-      --success: #15803d;
-      --danger: #b91c1c;
-      --warning: #b45309;
-      --border: #dbe3ee;
-      --radius: 10px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
     }
-
-    .app-shell { display: flex; min-height: 100vh; }
-
-    .sidebar {
-      width: 245px;
-      background: var(--primary-dark);
-      color: #fff;
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
     }
-
-    .brand-box {
-      padding: 10px 12px 18px;
-      border-bottom: 1px solid rgba(255,255,255,0.14);
-      margin-bottom: 8px;
+    .uppercase-field {
+      text-transform: uppercase;
     }
-
-    .brand-box h1 { font-size: 1.15rem; font-weight: 700; }
-    .brand-box p { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
-
-    .nav-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      color: #e2e8f0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-
-    .nav-btn:hover { background: rgba(255,255,255,0.1); }
-    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .main {
-      flex: 1;
-      padding: 24px;
-      max-width: 1300px;
-      margin: 0 auto;
-      width: 100%;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .topbar h2 { font-size: 1.4rem; font-weight: 700; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-
-    .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
-    .stat-value { font-size: 1.35rem; font-weight: 700; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 20px;
-    }
-
-    .card h3 {
-      font-size: 1.05rem;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 12px;
-    }
-
-    label { font-size: 0.85rem; font-weight: 600; color: #334155; }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--text);
-    }
-
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 7px;
-      border: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn:hover { opacity: 0.92; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warning { background: var(--warning); color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; font-weight: 700; color: #334155; }
-
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
-    .badge-paid { background: #dcfce7; color: var(--success); }
-    .badge-due { background: #fee2e2; color: var(--danger); }
-    .badge-low { background: #fef3c7; color: var(--warning); }
-
-    .hidden { display: none !important; }
-
-    .auth-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: linear-gradient(135deg, #09355c, #0f4c81);
-    }
-
-    .auth-card {
-      background: #fff;
-      width: 100%;
-      max-width: 410px;
-      border-radius: 12px;
-      padding: 26px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
-    }
-
-    .auth-card h2 { font-size: 1.3rem; margin-bottom: 4px; }
-    .auth-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
-
-    .link-row {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 12px;
-      font-size: 0.84rem;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .auth-msg {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: var(--danger);
-      min-height: 18px;
-    }
-
-    .invoice-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 20px;
-      background: #fff;
-      margin-top: 14px;
-    }
-
-    .inv-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      border-bottom: 2px solid var(--primary);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-
-    .inv-summary { margin-top: 14px; display: flex; justify-content: flex-end; }
-    .inv-summary-table { width: 280px; }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #1e293b;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      z-index: 999;
-    }
-
-    @media (max-width: 820px) {
-      .app-shell { flex-direction: column; }
-      .sidebar { width: 100%; }
-    }
-
     @media print {
-      .sidebar, .topbar, .no-print, .toast { display: none !important; }
-      body { background: #fff; }
-      .main { padding: 0; max-width: 100%; }
-      .card, .invoice-box { border: none; padding: 0; }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printArea {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
     }
   </style>
 </head>
-<body>
-
-  <div id="authScreen" class="auth-wrapper">
-    <div class="auth-card">
-      <div id="loginBox">
-        <h2>AA Electronics</h2>
-        <p class="auth-sub">Invoice & Stock Management — Sign In</p>
-        <form id="loginForm">
-          <div class="form-group">
-            <label>Username</label>
-            <input type="text" id="loginUser" required placeholder="admin" />
-          </div>
-          <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="loginPass" required placeholder="1234" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Login</button>
-          <div id="loginError" class="auth-msg"></div>
-        </form>
-        <div class="link-row">
-          <button type="button" class="link-btn" onclick="switchAuthView('recovery')">Forgot Password?</button>
-          <button type="button" class="link-btn" onclick="switchAuthView('change')">Change Password</button>
-        </div>
-        <div class="link-row" style="margin-top:8px;">
-          <button type="button" class="link-btn" style="color:var(--danger)" onclick="resetAuthToDefault()">Reset Default Password (1234)</button>
-        </div>
-        <p style="margin-top:12px; font-size:0.78rem; color:var(--muted);">
-          Default User: <strong>admin</strong> | Password: <strong>1234</strong> | Recovery Code: <strong>AA2026</strong>
-        </p>
+<body class="min-h-screen">
+  <!-- Top Header -->
+  <header class="no-print bg-blue-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide uppercase">AA Electronics</h1>
+        <p class="text-xs text-blue-200">Invoice & Stock Management System • City Heart Road, Dabtola, Terokhadia, Rajshahi • 01864482848</p>
       </div>
-
-      <div id="recoveryBox" class="hidden">
-        <h2>Password Recovery</h2>
-        <p class="auth-sub">Enter recovery code (AA2026) to set a new password</p>
-        <form id="recoveryForm">
-          <div class="form-group">
-            <label>Recovery Code</label>
-            <input type="text" id="recoveryCode" required placeholder="AA2026" />
-          </div>
-          <div class="form-group">
-            <label>New Password</label>
-            <input type="password" id="newRecoveredPass" required minlength="1" />
-          </div>
-          <button type="submit" class="btn btn-success" style="width:100%">Reset Password</button>
-        </form>
-        <div class="link-row">
-          <button type="button" class="link-btn" onclick="switchAuthView('login')">Back to Login</button>
-        </div>
-      </div>
-
-      <div id="changePassBox" class="hidden">
-        <h2>Change Password</h2>
-        <p class="auth-sub">Enter current password and set a new password</p>
-        <form id="changePassForm">
-          <div class="form-group">
-            <label>Current Password</label>
-            <input type="password" id="currentPass" required />
-          </div>
-          <div class="form-group">
-            <label>New Password</label>
-            <input type="password" id="updatedPass" required minlength="1" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Update Password</button>
-        </form>
-        <div class="link-row">
-          <button type="button" class="link-btn" onclick="switchAuthView('login')">Back to Login</button>
-        </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('invoice')" id="tab-invoice" class="px-3 py-2 rounded-lg text-sm font-medium bg-white text-blue-900">Invoice</button>
+        <button onclick="switchTab('stock')" id="tab-stock" class="px-3 py-2 rounded-lg text-sm font-medium bg-blue-800 hover:bg-blue-700 text-white">Stock</button>
+        <button onclick="switchTab('due')" id="tab-due" class="px-3 py-2 rounded-lg text-sm font-medium bg-blue-800 hover:bg-blue-700 text-white">Due Receipt</button>
+        <button onclick="switchTab('balance')" id="tab-balance" class="px-3 py-2 rounded-lg text-sm font-medium bg-blue-800 hover:bg-blue-700 text-white">Balance Sheet</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div id="appShell" class="app-shell hidden">
-    <aside class="sidebar">
-      <div class="brand-box">
-        <h1>AA Electronics</h1>
-        <p>Invoice, Stock & Accounts</p>
-      </div>
-      <button class="nav-btn active" data-tab="dashboard" onclick="openTab('dashboard')">Dashboard</button>
-      <button class="nav-btn" data-tab="invoice" onclick="openTab('invoice')">New Invoice</button>
-      <button class="nav-btn" data-tab="invoicesList" onclick="openTab('invoicesList')">Invoices & Due</button>
-      <button class="nav-btn" data-tab="stock" onclick="openTab('stock')">Stock / Products</button>
-      <button class="nav-btn" data-tab="expenses" onclick="openTab('expenses')">Other Expenses</button>
-      <button class="nav-btn" data-tab="balance" onclick="openTab('balance')">Balance Sheet</button>
-
-      <div class="sidebar-footer">
-        <button class="btn btn-outline btn-sm" onclick="exportDataJSON()">Download Backup (JSON)</button>
-        <button class="btn btn-danger btn-sm" onclick="logoutApp()">Logout</button>
-      </div>
-    </aside>
-
-    <main class="main">
-      <div class="topbar">
-        <h2 id="pageTitle">Dashboard</h2>
-        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="openTab('invoice')">+ New Invoice</button>
-          <button class="btn btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- INVOICE SECTION -->
+    <section id="section-invoice" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <h2 class="text-lg font-semibold text-slate-800">Create Sales Invoice</h2>
+        <div class="flex gap-2">
+          <button onclick="saveInvoice()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium">Save Invoice</button>
+          <button onclick="downloadInvoiceHTML()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium">Download</button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Print</button>
         </div>
       </div>
 
-      <section id="tab-dashboard" class="tab-section">
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value" id="statTotalSales">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">Collected Amount</div><div class="stat-value" id="statCollected" style="color:var(--success)">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">Total Due</div><div class="stat-value" id="statDue" style="color:var(--danger)">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">Other Expenses</div><div class="stat-value" id="statExpenses" style="color:var(--warning)">৳0</div></div>
-          <div class="stat-card"><div class="stat-label">Stock Value (Cost)</div><div class="stat-value" id="statStockVal">৳0</div></div>
+      <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name</label>
+          <input id="invCustomer" type="text" placeholder="CUSTOMER NAME" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
-
-        <div class="card">
-          <h3>Recent Invoices</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Invoice #</th><th>Date</th><th>Customer</th><th>Total</th><th>Due</th><th>Status</th></tr>
-              </thead>
-              <tbody id="recentInvoicesBody"></tbody>
-            </table>
-          </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+          <input id="invPhone" type="text" placeholder="01XXXXXXXXX" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
         </div>
-      </section>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Paid Amount (BDT)</label>
+          <input id="invPaid" type="number" min="0" value="0" oninput="renderInvoicePreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
+        </div>
+      </div>
 
-      <section id="tab-invoice" class="tab-section hidden">
-        <div class="card no-print">
-          <h3>Create New Invoice</h3>
-          <div class="grid-3">
-            <div class="form-group"><label>Customer Name</label><input type="text" id="invCustomerName" placeholder="Customer name" /></div>
-            <div class="form-group"><label>Phone Number</label><input type="text" id="invCustomerPhone" placeholder="01XXXXXXXXX" /></div>
-            <div class="form-group"><label>Date</label><input type="date" id="invDate" /></div>
+      <div class="no-print grid grid-cols-1 md:grid-cols-4 gap-3 items-end bg-slate-50 p-4 rounded-lg border">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Product / Brand</label>
+          <input id="invItemName" type="text" placeholder="SPLIT AC / LED TV" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Qty</label>
+          <input id="invQty" type="number" min="1" value="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Unit Price (BDT)</label>
+          <input id="invPrice" type="number" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
+        </div>
+        <button onclick="addInvoiceItem()" class="w-full px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">+ Add Item</button>
+      </div>
+
+      <div class="no-print">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Note / Warranty Info</label>
+        <input id="invNote" type="text" placeholder="WARRANTY / DELIVERY NOTE" oninput="renderInvoicePreview()" class="uppercase-field w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+
+      <!-- Printable Invoice Area -->
+      <div id="printArea" class="border border-slate-200 rounded-xl p-6 bg-white">
+        <div class="flex justify-between items-start border-b pb-4">
+          <div>
+            <h3 class="text-2xl font-bold text-blue-950 uppercase">AA Electronics</h3>
+            <p class="text-xs text-slate-600">City Heart Road, Dabtola, Terokhadia, Rajshahi</p>
+            <p class="text-xs text-slate-600 mono">Phone: 01864482848</p>
           </div>
-
-          <div class="grid-3">
-            <div class="form-group"><label>Select Product</label><select id="invProductSelect" onchange="syncSelectedProductPrice()"></select></div>
-            <div class="form-group"><label>Quantity (Qty)</label><input type="number" id="invQty" min="1" value="1" /></div>
-            <div class="form-group"><label>Unit Price</label><input type="number" id="invUnitPrice" min="0" value="0" /></div>
-          </div>
-
-          <div style="margin-bottom:14px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="addItemToDraft()">+ Add Item</button>
-          </div>
-
-          <div class="table-wrap" style="margin-bottom:14px;">
-            <table>
-              <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Action</th></tr></thead>
-              <tbody id="draftItemsBody"></tbody>
-            </table>
-          </div>
-
-          <div class="grid-3">
-            <div class="form-group"><label>Discount (৳)</label><input type="number" id="invDiscount" min="0" value="0" oninput="recalcDraftSummary()" /></div>
-            <div class="form-group"><label>Paid Amount (৳)</label><input type="number" id="invPaid" min="0" value="0" oninput="recalcDraftSummary()" /></div>
-            <div class="form-group"><label>Note / Warranty</label><input type="text" id="invNote" placeholder="Warranty & terms note" /></div>
-          </div>
-
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-success" onclick="saveInvoice()">Save Invoice & Update Stock</button>
-            <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+          <div class="text-right text-xs text-slate-600 mono">
+            <p class="font-semibold text-slate-800">SALES INVOICE</p>
+            <p id="invDate"></p>
           </div>
         </div>
 
-        <div id="invoicePreviewArea" class="invoice-box">
-          <div class="inv-head">
-            <div>
-              <h2 style="color:var(--primary)">AA Electronics</h2>
-              <p style="font-size:0.85rem; color:var(--muted)">Electronics & Home Appliances</p>
-            </div>
-            <div style="text-align:right; font-size:0.86rem;">
-              <div><strong>Invoice:</strong> <span id="prevInvNo">INV-NEW</span></div>
-              <div><strong>Date:</strong> <span id="prevInvDate">-</span></div>
-              <div><strong>Customer:</strong> <span id="prevCustName">-</span></div>
-              <div><strong>Phone:</strong> <span id="prevCustPhone">-</span></div>
-            </div>
+        <div class="grid grid-cols-2 gap-4 py-4 text-sm">
+          <div>
+            <span class="text-xs text-slate-500 block">Billed To</span>
+            <strong id="prevCustomer" class="uppercase">—</strong><br />
+            <span id="prevPhone" class="mono text-xs text-slate-600"></span>
           </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>#</th><th>Item Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
-              <tbody id="prevItemsBody"></tbody>
-            </table>
-          </div>
-
-          <div class="inv-summary">
-            <table class="inv-summary-table">
-              <tr><td>Subtotal</td><td style="text-align:right" id="prevSubtotal">৳0</td></tr>
-              <tr><td>Discount</td><td style="text-align:right" id="prevDiscount">৳0</td></tr>
-              <tr><td><strong>Grand Total</strong></td><td style="text-align:right"><strong id="prevGrandTotal">৳0</strong></td></tr>
-              <tr><td>Paid</td><td style="text-align:right" id="prevPaid">৳0</td></tr>
-              <tr><td><strong>Due</strong></td><td style="text-align:right"><strong id="prevDue" style="color:var(--danger)">৳0</strong></td></tr>
-            </table>
-          </div>
-          <p id="prevNote" style="margin-top:12px; font-size:0.84rem; color:var(--muted);"></p>
-        </div>
-      </section>
-
-      <section id="tab-invoicesList" class="tab-section hidden">
-        <div class="card">
-          <h3>All Invoices & Due Collection</h3>
-          <div class="form-group" style="max-width:320px;">
-            <input type="text" id="searchInvoiceInput" placeholder="Search invoice # or customer..." oninput="renderInvoicesList()" />
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Invoice #</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Action</th></tr></thead>
-              <tbody id="allInvoicesBody"></tbody>
-            </table>
+          <div class="text-right">
+            <span class="text-xs text-slate-500 block">Note</span>
+            <span id="prevNote" class="uppercase text-xs text-slate-700">—</span>
           </div>
         </div>
-      </section>
 
-      <section id="tab-stock" class="tab-section hidden">
-        <div class="card">
-          <h3>Add Product / Update Stock</h3>
-          <form id="stockForm" class="grid-3">
-            <div class="form-group"><label>Product Name</label><input type="text" id="prodName" required placeholder="e.g. Ceiling Fan" /></div>
-            <div class="form-group"><label>Category</label><input type="text" id="prodCategory" placeholder="Fan / Kitchen / Light" /></div>
-            <div class="form-group"><label>Quantity (Stock Qty)</label><input type="number" id="prodQty" required min="0" value="1" /></div>
-            <div class="form-group"><label>Cost Price (৳)</label><input type="number" id="prodCost" required min="0" value="0" /></div>
-            <div class="form-group"><label>Selling Price (৳)</label><input type="number" id="prodPrice" required min="0" value="0" /></div>
-            <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Add to Stock</button></div>
-          </form>
-        </div>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-left">
+              <th class="p-2 border">#</th>
+              <th class="p-2 border">Item / Brand</th>
+              <th class="p-2 border text-right">Qty</th>
+              <th class="p-2 border text-right">Rate</th>
+              <th class="p-2 border text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="invItemsBody"></tbody>
+        </table>
 
-        <div class="card">
-          <h3>Current Stock List</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Cost</th><th>Price</th><th>Stock Value</th><th>Action</th></tr></thead>
-              <tbody id="stockTableBody"></tbody>
-            </table>
+        <div class="mt-4 flex justify-end">
+          <div class="w-full max-w-xs space-y-1 text-sm mono">
+            <div class="flex justify-between"><span>Subtotal:</span><span id="prevSubtotal">0</span></div>
+            <div class="flex justify-between"><span>Paid:</span><span id="prevPaid">0</span></div>
+            <div class="flex justify-between font-bold text-base border-t pt-1"><span>Due:</span><span id="prevDue">0</span></div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="tab-expenses" class="tab-section hidden">
-        <div class="card">
-          <h3>Add Expense</h3>
-          <form id="expenseForm" class="grid-3">
-            <div class="form-group"><label>Expense Title / Description</label><input type="text" id="expTitle" required placeholder="Shop rent / Electricity bill" /></div>
-            <div class="form-group"><label>Amount (৳)</label><input type="number" id="expAmount" required min="1" /></div>
-            <div class="form-group"><label>Date</label><input type="date" id="expDate" required /></div>
-            <div class="form-group" style="grid-column:1/-1; max-width:200px;"><button type="submit" class="btn btn-warning">Save Expense</button></div>
-          </form>
-        </div>
+    <!-- STOCK SECTION -->
+    <section id="section-stock" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+      <h2 class="text-lg font-semibold text-slate-800">Stock Management</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <input id="stockName" type="text" placeholder="PRODUCT NAME" class="uppercase-field rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <input id="stockQty" type="number" min="0" placeholder="QUANTITY" class="rounded-lg border border-slate-300 px-3 py-2 text-sm mono" />
+        <button onclick="addStockItem()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium">Save Stock</button>
+      </div>
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-left">
+            <th class="p-2 border">Product</th>
+            <th class="p-2 border text-right">Available Qty</th>
+          </tr>
+        </thead>
+        <tbody id="stockTableBody"></tbody>
+      </table>
+    </section>
 
-        <div class="card">
-          <h3>Expense List</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead>
-              <tbody id="expensesTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+    <!-- DUE RECEIPT SECTION -->
+    <section id="section-due" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+      <h2 class="text-lg font-semibold text-slate-800">Saved Invoices & Due Summary</h2>
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-left">
+            <th class="p-2 border">Customer</th>
+            <th class="p-2 border">Phone</th>
+            <th class="p-2 border text-right">Total</th>
+            <th class="p-2 border text-right">Paid</th>
+            <th class="p-2 border text-right">Due</th>
+          </tr>
+        </thead>
+        <tbody id="dueTableBody"></tbody>
+      </table>
+    </section>
 
-      <section id="tab-balance" class="tab-section hidden">
-        <div class="card">
-          <h3>Balance Sheet Summary</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Particulars</th><th style="text-align:right">Amount (৳)</th></tr></thead>
-              <tbody id="balanceSheetBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
+    <!-- BALANCE SHEET SECTION -->
+    <section id="section-balance" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-slate-800">Balance Sheet</h2>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-medium">Print Sheet</button>
+      </div>
+      <div id="balanceSheetContainer" class="overflow-x-auto"></div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = "aa_electronics_db_v1";
+    const DB_KEY = 'aa_electronics_fresh_20261210_v8_db';
 
-    const defaultDB = {
-      auth: {
-        username: "admin",
-        password: "1234",
-        recoveryCode: "AA2026",
-        loggedIn: false
-      },
+    // Clean older aa_electronics_ keys while preserving active v8 db
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith('aa_electronics_') && key !== DB_KEY) {
+        localStorage.removeItem(key);
+      }
+    });
+
+    const defaultState = {
+      invoices: [],
       stock: [
-        { id: 1, name: "Ceiling Fan", category: "Fan", qty: 15, cost: 2200, price: 2650 },
-        { id: 2, name: "Electric Rice Cooker", category: "Kitchen", qty: 10, cost: 1650, price: 2050 },
-        { id: 3, name: "LED Bulb 15W", category: "Light", qty: 40, cost: 95, price: 140 },
-        { id: 4, name: "Dry Iron", category: "Appliance", qty:
+        { name: 'SPLIT AC', qty: 5 },
+        { name: 'OVEN', qty: 8 },
+        { name: 'RICE COOKER', qty: 12 },
+        { name: 'LED LIGHT', qty: 30 },
+        { name: 'IPS UNIT', qty: 6 }
+      ]
+    };
+
+    let state = loadState();
+    let currentItems = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function persistState() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+    }
+
+    // Force uppercase on relevant fields
+    document.querySelectorAll('.uppercase-field').forEach((el) => {
+      el.addEventListener('input', () => {
+        el.value = el.value.toUpperCase();
+        renderInvoicePreview();
+      });
+    });
+
+    function switchTab(tab) {
+      ['invoice', 'stock', 'due', 'balance'].forEach((t) => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'px-3 py-2 rounded-lg text-sm font-medium bg-white text-blue-900';
+        } else {
+          btn.className = 'px-3 py-2 rounded-lg text-sm font-medium bg-blue-800 hover:bg-blue-700 text-white';
+        }
+      });
+      if (tab === 'stock') renderStock();
+      if (tab === 'due') renderDueTable();
+      if (tab === 'balance') renderBalanceSheet();
+    }
+
+    function addInvoiceItem() {
+      const name = document.getElementById('invItemName').value.trim().toUpperCase();
+      const qty = Number(document.getElementById('invQty').value) || 0;
+      const price = Number(document.getElementById('invPrice').value) || 0;
+      if (!name || qty <= 0) return;
+
+      currentItems.push({ name, qty, price, total: qty * price });
+      document.getElementById('invItemName').value = '';
+      document.getElementById('invQty').value = '1';
+      document.getElementById('invPrice').value = '0';
+      renderInvoicePreview();
+    }
+
+    function renderInvoicePreview() {
+      document.getElementById('invDate').textContent = new Date().toLocaleString();
+      document.getElementById('prevCustomer').textContent = document.getElementById('invCustomer').value || '—';
+      document.getElementById('prevPhone').textContent = document.getElementById('invPhone').value || '';
+      document.getElementById('prevNote').textContent = document.getElementById('invNote').value || '—';
+
+      const tbody = document.getElementById('invItemsBody');
+      tbody.innerHTML = '';
+      let subtotal = 0;
+
+      currentItems.forEach((item, idx) => {
+        subtotal += item.total;
+        tbody.innerHTML += `
+          <tr>
+            <td class="p-2 border mono">${idx + 1}</td>
+            <td class="p-2 border uppercase">${item.name}</td>
+            <td class="p-2 border text-right mono">${item.qty}</td>
+            <td class="p-2 border text-right mono">${item.price.toLocaleString()}</td>
+            <td class="p-2 border text-right mono">${item.total.toLocaleString()}</td>
+          </tr>
+        `;
+      });
+
+      const paid = Number(document.getElementById('invPaid').value) || 0;
+      const due = Math.max(0, subtotal - paid);
+
+      document.getElementById('prevSubtotal').textContent = subtotal.toLocaleString();
+      document.getElementById('prevPaid').textContent = paid.toLocaleString();
+      document.getElementById('prevDue').textContent = due.toLocaleString();
+    }
+
+    function saveInvoice() {
+      const customer = document.getElementById('invCustomer').value.trim().toUpperCase();
+      const phone = document.getElementById('invPhone').value.trim().toUpperCase();
+      const note = document.getElementById('invNote').value.trim().toUpperCase();
+      const subtotal = currentItems.reduce((sum, i) => sum + i.total, 0);
+      const paid = Number(document.getElementById('invPaid').value) || 0;
+      const due = Math.max(0, subtotal - paid);
+
+      if (!customer || currentItems.length === 0) return;
+
+      state.invoices.push({
+        id: Date.now(),
+        date: new Date().toLocaleDateString(),
+        customer,
+        phone,
+        note,
+        items: [...currentItems],
+        subtotal,
+        paid,
+        due
+      });
+
+      persistState();
+      currentItems = [];
+      document.getElementById('invCustomer').value = '';
+      document.getElementById('invPhone').value = '';
+      document.getElementById('invNote').value = '';
+      document.getElementById('invPaid').value = '0';
+      renderInvoicePreview();
+      alert('Invoice saved.');
+    }
+
+    function downloadInvoiceHTML() {
+      const content = document.getElementById('printArea').outerHTML;
+      const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice</title></head><body>${content}</body></html>`], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aa-electronics-invoice.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function addStockItem() {
+      const name = document.getElementById('stockName').value.trim().toUpperCase();
+      const qty = Number(document.getElementById('stockQty').value);
+      if (!name || Number.isNaN(qty)) return;
+
+      const existing = state.stock.find((s) => s.name === name);
+      if (existing) {
+        existing.qty = qty;
+      } else {
+        state.stock.push({ name, qty });
+      }
+      persistState();
+      document.getElementById('stockName').value = '';
+      document.getElementById('stockQty').value = '';
+      renderStock();
+    }
+
+    function renderStock() {
+      const tbody = document.getElementById('stockTableBody');
+      tbody.innerHTML = state.stock.map((s) => `
+        <tr>
+          <td class="p-2 border uppercase">${s.name}</td>
+          <td class="p-2 border text-right mono">${s.qty}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDueTable() {
+      const tbody = document.getElementById('dueTableBody');
+      tbody.innerHTML = state.invoices.map((inv) => `
+        <tr>
+          <td class="p-2 border uppercase">${inv.customer}</td>
+          <td class="p-2 border mono">${inv.phone}</td>
+          <td class="p-2 border text-right mono">${inv.subtotal.toLocaleString()}</td>
+          <td class="p-2 border text-right mono">${inv.paid.toLocaleString()}</td>
+          <td class="p-2 border text-right mono font-semibold">${inv.due.toLocaleString()}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Completed Balance Sheet renderer
+    function renderBalanceSheet() {
+      const totalSales = state.invoices.reduce((sum, i) => sum + i.subtotal, 0);
+      const totalCollected = state.invoices.reduce((sum, i) => sum + i.paid, 0);
+      const totalReceivableDue = state.invoices.reduce((sum, i) => sum + i.due, 0);
+      const totalStockUnits = state.stock.reduce((sum, s) => sum + s.qty, 0);
+
+      document.getElementById('balanceSheetContainer').innerHTML = `
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="p-2 border text-left">Metric</th>
+              <th class="p-2 border text-right">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="p-2 border">Total Sales Amount</td>
+              <td class="p-2 border text-right mono">${totalSales.toLocaleString()} BDT</td>
+            </tr>
+            <tr>
+              <td class="p-2 border">Total Cash Collected</td>
+              <td class="p-2 border text-right mono">${totalCollected.toLocaleString()} BDT</td>
+            </tr>
+            <tr>
+              <td class="p-2 border">Total Customer Due</td>
+              <td class="p-2 border text-right mono">${totalReceivableDue.toLocaleString()} BDT</td>
+            </tr>
+            <tr>
+              <td class="p-2 border">Total Stock Units</td>
+              <td class="p-2 border text-right mono">${totalStockUnits}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    renderInvoicePreview();
+    renderStock();
+    renderDueTable();
+    renderBalanceSheet();
+  </script>
+</body>
+</html>
