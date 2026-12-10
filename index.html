@@ -1,826 +1,115 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AA Electronics | Invoice & Stock</title>
-<style>
-:root{--navy:#13243a;--blue:#1769aa;--bg:#f3f6fa;--line:#dce3eb;--green:#16834a}
-*{box-sizing:border-box}
-body{margin:0;font:15px Arial,sans-serif;background:var(--bg);color:#1d2937}
-.app{max-width:1200px;margin:auto;padding:16px}
-.head{background:#1769aa!important;color:#ffffff!important;padding:18px 20px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.head h1{margin:0;font-size:25px;color:#ffffff!important}
-.head *{color:#ffffff!important}
-.head small{color:#ffffff}
-.tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}
-.tabs button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;cursor:pointer;font-weight:600}
-.tabs button{background:#ffffff;color:#1769aa;border:1px solid #1769aa;white-space:nowrap}
-.tabs button.active{background:#1769aa;color:#ffffff;border:1px solid #1769aa}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #12243a0a}
-.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.field{display:flex;flex-direction:column;gap:6px}
-label{font-size:13px;font-weight:700;color:#526174}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5df;border-radius:7px;font:inherit;background:white}
-h2{font-size:19px;margin:0 0 14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{padding:15px;border-radius:10px;background:#eef5fb}
-.stat span{display:block;color:#607187;font-size:13px}
-.stat strong{display:block;font-size:22px;margin-top:7px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btn.secondary{background:#52677d}
-.btn.green{background:var(--green)}
-.btn.red{background:#b73535}
-table{width:100%;border-collapse:collapse;margin-top:12px;min-width:620px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
-th{background:#f3f6fa;color:#42536a;font-size:13px}
-.tablewrap{overflow:auto}
-.right{text-align:right}
-.muted{color:#718096;font-size:13px}
-.invoice-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.total{font-size:20px;font-weight:bold;text-align:right;margin-top:12px}
-.notice{background:#fff8df;padding:11px;border-radius:8px;color:#715b18;margin-top:12px;font-size:13px}
-.itemrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin:8px 0;align-items:end}
-.itemrow button{padding:10px;border:0;border-radius:7px;background:#fce8e8;color:#a22;cursor:pointer;font-weight:600}
-.search-control{display:flex;gap:6px;align-items:stretch}
-.search-control input{flex:1;min-width:0}
-.search-btn{border:0;border-radius:7px;padding:9px 12px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
-.item-search{display:flex;gap:6px}
-.item-search input{flex:1;min-width:0}
-#dashboard{min-height:62vh;display:flex;align-items:center;justify-content:center;background:#1769aa!important;color:#ffffff!important;border:2px solid #ffffff;border-radius:14px;padding:24px}
-#dashboard,#dashboard *{color:#ffffff!important}
-#dashboard>.panel{display:none!important}
-.home-brand{font-size:clamp(42px,8vw,82px);font-weight:800;letter-spacing:2px;text-align:center;color:#ffffff;margin:0;padding:30px 10px}
-.foot{text-align:center;color:#718096;font-size:12px;padding:12px}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Web App</title>
+  <style>
+    :root {
+      --primary: #1769aa;
+      --primary-dark: #0f4c81;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1d2937;
+      --muted: #64748b;
+      --border: #dce3eb;
+    }
 
-@media(max-width:600px){
-  .app{padding:9px}
-  .panel{padding:13px}
-  .head h1{font-size:21px}
-  .itemrow{grid-template-columns:1fr 1fr}
-  .itemrow .wide{grid-column:span 2}
-  .itemrow button{grid-column:span 2}
-}
+    * {
+      box-sizing: border-box;
+    }
 
-@media print{
-  @page{size:8.27in 11.69in;margin:8mm}
-  html,body{width:194mm;margin:0!important;padding:0!important;background:#fff!important;color:#111!important}
-  body{font-family:Arial,sans-serif;font-size:10.5pt}
-  .app>*:not(#printArea){display:none!important}
-  #printArea{display:block!important;width:194mm!important;margin:0!important;padding:0!important}
-  .print-invoice{display:block!important;width:100%!important;margin:0!important;padding:1in 0 0!important;color:#111}
-  .print-invoice .invoice-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;flex-wrap:nowrap}
-  .print-invoice h1{font-size:16pt;margin:0 0 1mm}
-  .print-invoice p{margin:1.5mm 0}
-  .print-invoice table{width:100%!important;min-width:0!important;border-collapse:collapse;table-layout:fixed;margin-top:2mm}
-  .print-invoice th,.print-invoice td{padding:.7mm 1mm;border-bottom:1px solid #bbb;overflow-wrap:anywhere;font-size:7.5pt}
-  .print-invoice th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .print-invoice .total{font-size:8.5pt;line-height:1.2;margin-top:1.5mm}
-  .signature-page{display:block!important;break-before:auto!important;page-break-before:auto!important;break-inside:avoid!important;page-break-inside:avoid!important;width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;padding:0 3mm 0!important;margin:18mm 0 0!important}
-  .signature-spacer{display:none!important}
-  .signature-footer{margin:0!important;width:100%}
-  .signature-footer .thanks{text-align:center;font-size:9pt;font-weight:bold;margin:0 0 5mm!important}
-  .signature-footer .signatures{display:flex!important;justify-content:space-between!important;gap:15mm!important;width:100%}
-  .signature-footer .signatures>div{width:42%!important;text-align:center!important}
-  .signature-footer .signatures .sign-space{height:16mm!important;width:100%!important}
-  .signature-footer .signatures .line{border-top:1px solid #111!important;padding-top:2mm!important;min-height:8mm!important;font-size:8pt}
-}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
 
-/* Only Homepage (#dashboard) Blue & White theme */
-#dashboard:not(.hidden){
-  min-height:62vh;
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  justify-content:center;
-  background:linear-gradient(180deg,#1769aa 0%,#0f4c81 100%)!important;
-  color:#ffffff!important;
-  border:2px solid #ffffff!important;
-  border-radius:14px!important;
-  padding:24px!important;
-  box-shadow:0 6px 20px rgba(13,36,58,0.25)!important;
-}
-#dashboard .home-brand{
-  font-size:clamp(42px,8vw,82px);
-  font-weight:800;
-  letter-spacing:2px;
-  text-align:center;
-  color:#ffffff!important;
-  text-shadow:0 2px 10px rgba(0,0,0,0.2);
-  margin:0 0 18px 0;
-  padding:20px 10px;
-}
-#dashboard .panel{
-  display:block!important;
-  background:#ffffff!important;
-  color:#13243a!important;
-  border:1px solid #cfe0f0!important;
-  box-shadow:0 4px 12px rgba(13,36,58,0.12)!important;
-}
-#dashboard .panel h2{color:#1769aa!important;border-bottom:1px solid #e3eff9;padding-bottom:8px}
-#dashboard .stat{background:#eef6fd!important;border:1px solid #c7def3!important}
-#dashboard .stat span{color:#0f4c81!important;font-weight:600}
-#dashboard .stat strong{color:#1769aa!important}
-#dashboard th{background:#1769aa!important;color:#ffffff!important}
-#dashboard td{color:#13243a!important;border-bottom:1px solid #dce9f5!important}
-#dashboard tr:hover td{background:#f5faff!important}
-#dashboard .muted,#dashboard #lowStock{color:#4a6580!important}
-#dashboard input{background:#ffffff!important;color:#13243a!important;border:1px solid #b6d1e8!important}
-#dashboard .search-btn{background:#1769aa!important;color:#ffffff!important}
-</style>
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(18, 36, 58, 0.05);
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 18px 0 6px;
+    }
+  </style>
 </head>
 <body>
-<div class="app">
-  <header class="head">
-    <div><h1>AA Electronics</h1><small>Invoice & Stock Management System</small></div>
-    <div><small id="today"></small></div>
-  </header>
+  <div class="container">
+    <header>
+      <h1>Project Title</h1>
+      <p>Ready for GitHub editing</p>
+    </header>
 
-  <nav class="tabs" id="tabs">
-    <button class="active" data-tab="dashboard">Homepage</button>
-    <button data-tab="customers">Customer List</button>
-    <button data-tab="products">Products / Stock</button>
-    <button data-tab="invoice">New Invoice</button>
-    <button data-tab="duePayments">Due Collection</button>
-    <button data-tab="purchases">Purchase Entry</button>
-    <button data-tab="expenses">Other Expenses</button>
-    <button data-tab="records">Sales Records</button>
-    <button data-tab="reports">Reports</button>
-    <button data-tab="balanceSheet">Balance Sheet</button>
-    <button data-tab="backup">Backup</button>
-  </nav>
+    <main class="card" id="app">
+      <h2>Welcome</h2>
+      <p>Add your sections, forms, tables, or scripts here.</p>
+      <button type="button" class="btn" id="demoBtn">Click Me</button>
+      <p id="status"></p>
+    </main>
 
-  <section id="dashboard" class="page">
-    <h1 class="home-brand">AA ELECTRONICS</h1>
-    <div class="panel">
-      <h2>Business Overview</h2>
-      <div class="stats">
-        <div class="stat"><span>Products</span><strong id="sProducts">0</strong></div>
-        <div class="stat"><span>Stock Units</span><strong id="sUnits">0</strong></div>
-        <div class="stat"><span>Today's Sales</span><strong id="sToday">BDT 0.00</strong></div>
-        <div class="stat"><span>Total Sales</span><strong id="sSales">BDT 0.00</strong></div>
-        <div class="stat"><span>Outstanding Customer Due</span><strong id="sDue">BDT 0.00</strong></div>
-        <div class="stat"><span>Total Other Expenses</span><strong id="sExpenses">BDT 0.00</strong></div>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>Customer List</h2>
-      <input id="customerSearchDash" placeholder="Search customer name or phone">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Customer Name</th><th>Phone</th><th>Invoices</th><th>Total Purchase</th><th>Paid</th><th>Due</th></tr></thead>
-          <tbody id="customerRowsDash"></tbody>
-        </table>
-      </div>
-      <p class="muted">Customers are added automatically when you save an invoice.</p>
-    </div>
-    <div class="panel">
-      <h2>Low Stock Alert</h2>
-      <input id="lowStockSearch" placeholder="Search low-stock product">
-      <div id="lowStock" class="muted">No low-stock products.</div>
-    </div>
-  </section>
+    <footer>
+      Built with HTML, CSS &amp; JavaScript
+    </footer>
+  </div>
 
-  <section id="customers" class="page hidden">
-    <div class="panel">
-      <h2>Add / Update Customer</h2>
-      <div class="grid">
-        <div class="field"><label>Customer Name</label><input id="custName" placeholder="Customer name"></div>
-        <div class="field"><label>Phone Number</label><input id="custPhone" placeholder="Phone number"></div>
-        <div class="field"><label>Address</label><input id="custAddress" placeholder="Customer address"></div>
-        <div class="field"><label>Note</label><input id="custNote" placeholder="Optional note"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="saveCustomer">Save Customer</button>
-        <button class="btn secondary" id="clearCustomer">Clear</button>
-      </div>
-      <input type="hidden" id="custEdit">
-    </div>
-    <div class="panel">
-      <h2>Customer List</h2>
-      <input id="customerSearch" placeholder="Search customer name or phone">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Customer Name</th><th>Phone</th><th>Address</th><th>Invoices</th><th>Total Purchase</th><th>Paid</th><th>Due</th><th>Action</th></tr></thead>
-          <tbody id="customerRows"></tbody>
-        </table>
-      </div>
-      <p class="muted">Customers saved here will also be available in your customer records. Invoice customers are added automatically.</p>
-    </div>
-  </section>
+  <script>
+    const appState = {
+      ready: true
+    };
 
-  <section id="products" class="page hidden">
-    <div class="panel">
-      <h2>Add / Update Product</h2>
-      <div class="grid">
-        <div class="field"><label>Product Name</label><input id="pName" placeholder="e.g. LED Bulb 12W"></div>
-        <div class="field"><label>SKU / Code</label><input id="pSku" placeholder="Optional code"></div>
-        <div class="field"><label>Purchase Price (BDT )</label><input id="pCost" type="number" min="0" step="0.01"></div>
-        <div class="field"><label>Sale Price (BDT )</label><input id="pPrice" type="number" min="0" step="0.01"></div>
-        <div class="field"><label>Opening Stock / Quantity</label><input id="pQty" type="number" min="0" step="1" value="0"></div>
-        <div class="field"><label>Low Stock Alert At</label><input id="pMin" type="number" min="0" value="0"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="saveProduct">Save Product</button>
-        <button class="btn secondary" id="clearProduct">Clear</button>
-      </div>
-      <input type="hidden" id="pEdit">
-    </div>
-    <div class="panel">
-      <h2>Product List</h2>
-      <input id="productSearch" placeholder="Search product or SKU">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Product</th><th>SKU</th><th>Purchase</th><th>Sale</th><th>Stock</th><th>Action</th></tr></thead>
-          <tbody id="productRows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="invoice" class="page hidden">
-    <div class="panel">
-      <h2>Create Sales Invoice</h2>
-      <div class="grid">
-        <div class="field"><label>Invoice Number</label><input id="invNo" readonly></div>
-        <div class="field"><label>Date</label><input id="invDate" type="date"></div>
-        <div class="field"><label>Customer Name</label><input id="customer" placeholder="Customer name"></div>
-        <div class="field"><label>Phone</label><input id="phone" placeholder="Phone number"></div>
-      </div>
-      <h2 style="margin-top:20px">Invoice Items</h2>
-      <datalist id="productOptions"></datalist>
-      <div id="invoiceItems"></div>
-      <div class="actions"><button class="btn secondary" id="addItem">+ Add Item</button></div>
-      <div class="field" style="margin-top:15px">
-        <label>NB / Note (Optional)</label>
-        <textarea id="invNote" rows="3" placeholder="Write any special instruction or note for this invoice"></textarea>
-      </div>
-      <div class="grid" style="margin-top:15px">
-        <div class="field"><label>Discount (BDT )</label><input id="discount" type="number" min="0" value="0"></div>
-        <div class="field"><label>Paid Amount (BDT )</label><input id="paid" type="number" min="0" value="0"></div>
-      </div>
-      <div class="total" id="invoiceTotal">Total: BDT 0.00</div>
-      <div class="muted right" id="dueText">Due: BDT 0.00</div>
-      <div class="actions"><button class="btn green" id="saveInvoice">Save Invoice & Print</button></div>
-      <div class="notice">Stock will be reduced automatically after saving an invoice. Saved data stays in this browser on this device. Use Backup to transfer data to another device.</div>
-    </div>
-  </section>
-
-  <section id="duePayments" class="page hidden">
-    <div class="panel">
-      <h2>Customer Due Payment Entry</h2>
-      <div class="grid">
-        <div class="field"><label>Search Customer</label><input id="dueCustomerSearch" placeholder="Type customer name or phone"><select id="dueCustomer"><option value="">Select customer</option></select></div>
-        <div class="field"><label>Search Invoice</label><input id="dueInvoiceSearch" placeholder="Type invoice number or date"><select id="dueInvoice" disabled><option value="">Select invoice</option></select></div>
-        <div class="field"><label>Invoice Due Balance</label><input id="dueBalance" readonly value="BDT 0.00"></div>
-        <div class="field"><label>Payment Amount (BDT)</label><input id="dueAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></div>
-        <div class="field"><label>Payment Date <span style="color:#b73535">*</span></label><input id="dueDate" type="date" required></div>
-        <div class="field"><label>Payment Method</label><select id="dueMethod"><option>Cash</option><option>Bank</option><option>bKash</option><option>Nagad</option></select></div>
-        <div class="field"><label>Note</label><input id="dueNote" placeholder="Optional note"></div>
-        <div class="field"><label>Remaining Due After Payment</label><input id="dueRemaining" readonly value="BDT 0.00"></div>
-      </div>
-      <div class="actions">
-        <button class="btn green" id="saveDuePayment">Save Payment & Print Receipt</button>
-        <button class="btn secondary" id="clearDuePayment">Clear</button>
-      </div>
-      <div class="notice">You can collect a customer's due in multiple installments. Select the invoice being paid. Payment Date is required for every entry. Each saved payment creates a separate receipt and updates the invoice due, customer ledger and dashboard.</div>
-    </div>
-    <div class="panel">
-      <h2>Due Payment History / Customer Ledger</h2>
-      <input id="paymentSearch" placeholder="Search customer, invoice or receipt number">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Receipt</th><th>Payment Date</th><th>Customer</th><th>Invoice</th><th>Method</th><th>Amount</th><th>Action</th></tr></thead>
-          <tbody id="paymentRows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="purchases" class="page hidden">
-    <div class="panel">
-      <h2>Purchase Entry / Add Stock</h2>
-      <div class="grid">
-        <div class="field"><label>1. Purchase Date</label><input id="purchaseDate" type="date"></div>
-        <div class="field"><label>2. Product Name</label><input id="buyNewName" placeholder="Enter or select product name"></div>
-        <div class="field"><label>3. Product Code / Select Product</label><input id="buyProductSearch" placeholder="Search by product name or code"><select id="buyProduct"><option value="">Select product / New product</option></select><input id="buyNewSku" placeholder="Product code / SKU (for new product)" style="margin-top:7px"></div>
-        <div class="field"><label>4. Quantity</label><input id="buyQty" type="number" min="1" value="1"></div>
-        <div class="field"><label>5. Unit Price (BDT)</label><input id="buyCost" type="number" min="0" step="0.01" placeholder="Supplier price per unit"></div>
-        <div class="field"><label>6. Other Costs Total (BDT)</label><input id="buyOtherExpense" type="number" min="0" step="0.01" value="0" placeholder="Transport, loading, etc."></div>
-        <div class="field"><label>7. Unit Cost (BDT)</label><input id="buyUnitCost" type="number" readonly placeholder="Auto calculated"></div>
-        <div class="field"><label>8. MRP (BDT)</label><input id="buyMrp" type="number" min="0" step="0.01" placeholder="Enter MRP"></div>
-        <div class="field"><label>9. Supplier Name Search</label><input id="supplier" list="supplierOptions" placeholder="Search or enter supplier name"><datalist id="supplierOptions"></datalist></div>
-      </div>
-      <p class="muted">Unit Cost = Unit Price + (Other Costs Total ÷ Quantity). Unit Price and Unit Cost are saved separately.</p>
-      <div class="actions"><button class="btn" id="savePurchase">Save Purchase & Update Stock</button></div>
-    </div>
-    <div class="panel">
-      <h2>Purchase History</h2>
-      <input id="purchaseSearch" placeholder="Search product or supplier">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Unit Price</th><th>Unit Cost</th><th>Other Expenses</th><th>MRP</th><th>Supplier</th><th>Total Cost</th></tr></thead>
-          <tbody id="purchaseRows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="expenses" class="page hidden">
-    <div class="panel">
-      <h2>Other Expense Entry</h2>
-      <div class="grid">
-        <div class="field"><label>Expense Date</label><input id="expenseDate" type="date"></div>
-        <div class="field">
-          <label>Expense Category</label>
-          <select id="expenseCategory">
-            <option>Shop Rent</option><option>Electricity Bill</option><option>Employee Salary</option>
-            <option>Transport</option><option>Repair & Maintenance</option><option>Internet / Phone</option>
-            <option>Marketing</option><option>Entertainment</option><option>Other</option>
-            <option value="Custom">Custom (Write your own)</option>
-          </select>
-        </div>
-        <div class="field" id="customExpenseWrap" style="display:none"><label>New Expense Category</label><input id="customExpenseCategory" placeholder="Write any new expense type"></div>
-        <div class="field"><label>Description</label><input id="expenseDescription" placeholder="Expense details"></div>
-        <div class="field"><label>Amount (BDT)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></div>
-        <div class="field"><label>Payment Method</label><select id="expenseMethod"><option>Cash</option><option>Bank</option><option>bKash</option><option>Nagad</option></select></div>
-        <div class="field"><label>Note</label><input id="expenseNote" placeholder="Optional note"></div>
-      </div>
-      <div class="actions">
-        <button class="btn green" id="saveExpense">Save Expense</button>
-        <button class="btn secondary" id="clearExpense">Clear</button>
-      </div>
-      <input type="hidden" id="expenseEdit">
-    </div>
-    <div class="panel">
-      <h2>Expense History</h2>
-      <div class="stats">
-        <div class="stat"><span>Total Expenses</span><strong id="expenseTotal">BDT 0.00</strong></div>
-        <div class="stat"><span>This Month</span><strong id="expenseMonth">BDT 0.00</strong></div>
-      </div>
-      <input id="expenseSearch" placeholder="Search date, category or description">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Method</th><th>Amount</th><th>Note</th><th>Action</th></tr></thead>
-          <tbody id="expenseRows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="records" class="page hidden">
-    <div class="panel">
-      <h2>Invoice History / Reprint</h2>
-      <input id="salesSearch" placeholder="Search invoice number, customer or phone">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Action</th></tr></thead>
-          <tbody id="salesRows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="reports" class="page hidden">
-    <div class="panel">
-      <h2>Sales & Profit Summary</h2>
-      <div class="stats">
-        <div class="stat"><span>Total Sales</span><strong id="rSales">BDT 0.00</strong></div>
-        <div class="stat"><span>Estimated Cost</span><strong id="rCost">BDT 0.00</strong></div>
-        <div class="stat"><span>Gross Profit</span><strong id="rProfit">BDT 0.00</strong></div>
-        <div class="stat"><span>Other Expenses</span><strong id="rExpenses">BDT 0.00</strong></div>
-        <div class="stat"><span>Net Profit After Expenses</span><strong id="rNetProfit">BDT 0.00</strong></div>
-        <div class="stat"><span>Customer Due</span><strong id="rDue">BDT 0.00</strong></div>
-      </div>
-      <p class="muted">Gross profit is estimated using the purchase cost saved with each invoice item. Net profit subtracts the separately recorded Other Expenses. Enter all expenses to keep this estimate accurate.</p>
-    </div>
-  </section>
-
-  <section id="balanceSheet" class="page hidden">
-    <div class="panel">
-      <h2>Date-wise Balance Sheet</h2>
-      <div class="grid">
-        <div class="field"><label>From Date</label><input id="bsFromDate" type="date"></div>
-        <div class="field"><label>To Date</label><input id="bsToDate" type="date"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="showBalanceSheet">View Balance Sheet</button>
-        <button class="btn secondary" id="printBalanceSheet">Print</button>
-      </div>
-      <div id="balanceSheetReport" style="margin-top:16px"></div>
-      <p class="muted">Note: This is an estimated management balance sheet based on recorded transactions. Purchase entries are treated as paid; supplier credit, opening cash/bank and owner capital are not separately tracked yet. Stock value is estimated using the saved current unit cost.</p>
-    </div>
-  </section>
-
-  <section id="backup" class="page hidden">
-    <div class="panel">
-      <h2>Backup & Restore</h2>
-      <p>Export your products, sales and purchase records as a backup file. Import that file on another device to restore the data.</p>
-      <div class="actions">
-        <button class="btn green" id="exportData">Download Backup</button>
-        <label class="btn secondary" for="importFile" style="cursor:pointer">Import Backup</label>
-        <input id="importFile" type="file" accept="application/json" style="display:none">
-      </div>
-      <div class="notice">Important: Data is stored locally in this browser. Clearing browser data may erase it. Download backups regularly and import the same backup on your other device. This is not automatic cloud sync.</div>
-    </div>
-  </section>
-
-  <div id="printArea" class="hidden"></div>
-  <div class="foot">AA Electronics · Local browser-based management software</div>
-</div>
-
-<script>
-const RESET_KEY = 'aa_electronics_fresh_reset_20261204_v4';
-if (!localStorage.getItem(RESET_KEY)) {
-  ['aa_electronics_v1','aa_electronics_fresh_20261124','aa_electronics_fresh_20261204','aa_electronics_fresh_20261204_v2','aa_electronics_fresh_reset_20261204_v3'].forEach(k => localStorage.removeItem(k));
-  localStorage.setItem(RESET_KEY, 'done');
-}
-
-const KEY = 'aa_electronics_fresh_20261204_v4_db';
-let db = JSON.parse(localStorage.getItem(KEY) || '{"products":[],"sales":[],"purchases":[],"customers":[],"payments":[],"expenses":[]}');
-db.products = db.products || [];
-db.sales = db.sales || [];
-db.purchases = db.purchases || [];
-db.customers = db.customers || [];
-db.payments = db.payments || [];
-db.expenses = db.expenses || [];
-
-let editSaleId = null;
-
-const $ = id => document.getElementById(id);
-const money = n => 'BDT ' + Number(n || 0).toFixed(2);
-const today = () => new Date().toISOString().slice(0, 10);
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-
-function save() {
-  localStorage.setItem(KEY, JSON.stringify(db));
-  render();
-}
-
-$('today').textContent = new Date().toLocaleDateString('en-GB', { year:'numeric', month:'short', day:'numeric' });
-
-document.querySelectorAll('.tabs button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
-    $(b.dataset.tab).classList.remove('hidden');
-    if (b.dataset.tab === 'invoice') newInvoice();
-    if (b.dataset.tab === 'balanceSheet') buildBalanceSheet();
-  };
-});
-
-function clearCustomer() {
-  $('custName').value = '';
-  $('custPhone').value = '';
-  $('custAddress').value = '';
-  $('custNote').value = '';
-  $('custEdit').value = '';
-}
-$('clearCustomer').onclick = clearCustomer;
-
-$('saveCustomer').onclick = () => {
-  const name = $('custName').value.trim();
-  const phone = $('custPhone').value.trim();
-  if (!name) return alert('Enter customer name.');
-  const obj = { id: $('custEdit').value || uid(), name, phone, address: $('custAddress').value.trim(), note: $('custNote').value.trim() };
-  const idx = db.customers.findIndex(c => c.id === obj.id);
-  if (idx >= 0) db.customers[idx] = obj;
-  else db.customers.push(obj);
-  clearCustomer();
-  save();
-};
-$('customerSearch').oninput = renderCustomers;
-
-window.editCustomer = x => {
-  const c = db.customers.find(c => c.id === x);
-  if (!c) return;
-  $('custEdit').value = c.id;
-  $('custName').value = c.name;
-  $('custPhone').value = c.phone || '';
-  $('custAddress').value = c.address || '';
-  $('custNote').value = c.note || '';
-  document.querySelector('[data-tab="customers"]').click();
-};
-
-window.deleteCustomer = x => {
-  if (confirm('Delete this customer from the saved customer list?')) {
-    db.customers = db.customers.filter(c => c.id !== x);
-    save();
-  }
-};
-
-function clearProduct() {
-  $('pName').value = '';
-  $('pSku').value = '';
-  $('pCost').value = '';
-  $('pPrice').value = '';
-  $('pQty').value = 0;
-  $('pMin').value = 0;
-  $('pEdit').value = '';
-}
-$('clearProduct').onclick = clearProduct;
-
-$('saveProduct').onclick = () => {
-  const name = $('pName').value.trim();
-  if (!name) return alert('Enter product name.');
-  const obj = {
-    id: $('pEdit').value || uid(),
-    name,
-    sku: $('pSku').value.trim(),
-    cost: +$('pCost').value || 0,
-    price: +$('pPrice').value || 0,
-    qty: +$('pQty').value || 0,
-    min: +$('pMin').value || 0
-  };
-  const idx = db.products.findIndex(p => p.id === obj.id);
-  if (idx >= 0) db.products[idx] = obj;
-  else db.products.push(obj);
-  clearProduct();
-  save();
-};
-
-function syncProductDatalist(list = db.products) {
-  $('productOptions').innerHTML = list.map(p =>
-    `<option value="${esc(p.name)}" label="SKU: ${esc(p.sku || '-')} | Stock: ${p.qty}"></option>` +
-    (p.sku ? `<option value="${esc(p.sku)}" label="${esc(p.name)}"></option>` : '')
-  ).join('');
-}
-
-function renderProducts() {
-  const q = ($('productSearch').value || '').trim().toLowerCase();
-  syncProductDatalist(db.products);
-  $('productRows').innerHTML = db.products
-    .filter(p => (p.name + ' ' + (p.sku || '')).toLowerCase().includes(q))
-    .map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.qty}</td><td><button class="btn secondary" onclick="editProduct('${p.id}')">Edit</button> <button class="btn red" onclick="delProduct('${p.id}')">Delete</button></td></tr>`)
-    .join('') || '<tr><td colspan="6">No products found.</td></tr>';
-  renderBuyProductOptions();
-}
-
-function renderBuyProductOptions() {
-  const q = ($('buyProductSearch')?.value || '').trim().toLowerCase();
-  const old = $('buyProduct')?.value || '';
-  const list = db.products.filter(p => (p.name + ' ' + (p.sku || '')).toLowerCase().includes(q));
-  $('buyProduct').innerHTML = '<option value="">Select product</option>' + list.map(p =>
-    `<option value="${esc(p.id)}">${esc(p.name)}${p.sku ? ' — ' + esc(p.sku) : ''} (Stock: ${p.qty})</option>`
-  ).join('');
-  if (list.some(p => p.id === old)) $('buyProduct').value = old;
-}
-
-window.editProduct = x => {
-  const p = db.products.find(p => p.id === x);
-  if (!p) return;
-  $('pEdit').value = p.id;
-  $('pName').value = p.name;
-  $('pSku').value = p.sku;
-  $('pCost').value = p.cost;
-  $('pPrice').value = p.price;
-  $('pQty').value = p.qty;
-  $('pMin').value = p.min;
-  document.querySelector('[data-tab="products"]').click();
-};
-
-window.delProduct = x => {
-  if (confirm('Delete this product?')) {
-    db.products = db.products.filter(p => p.id !== x);
-    save();
-  }
-};
-
-$('productSearch').oninput = renderProducts;
-$('buyProductSearch').oninput = renderBuyProductOptions;
-$('buyProduct').onchange = () => {
-  const p = db.products.find(x => x.id === $('buyProduct').value);
-  if (p) {
-    $('buyNewName').value = p.name;
-    $('buyNewSku').value = p.sku || '';
-    $('buyCost').value = p.cost ?? '';
-    $('buyMrp').value = p.price ?? '';
-  } else {
-    $('buyNewName').value = '';
-    $('buyNewSku').value = '';
-  }
-  updatePurchaseUnitCost();
-};
-$('purchaseSearch').oninput = render;
-
-function updatePurchaseUnitCost() {
-  const q = Number($('buyQty').value);
-  const price = Number($('buyCost').value);
-  const extra = Number($('buyOtherExpense').value || 0);
-  $('buyUnitCost').value = (Number.isInteger(q) && q > 0 && $('buyCost').value !== '' && price >= 0 && extra >= 0)
-    ? (price + extra / q).toFixed(2)
-    : '';
-}
-['buyQty', 'buyCost', 'buyOtherExpense'].forEach(k => $(k).addEventListener('input', updatePurchaseUnitCost));
-
-function newInvoice() {
-  editSaleId = null;
-  $('saveInvoice').textContent = 'Save Invoice & Print';
-  $('invNo').value = 'AA-' + today().replaceAll('-', '') + '-' + String(db.sales.length + 1).padStart(3, '0');
-  $('invDate').value = today();
-  $('customer').value = '';
-  $('phone').value = '';
-  $('invNote').value = '';
-  $('discount').value = 0;
-  $('paid').value = 0;
-  $('invoiceItems').innerHTML = '';
-  syncProductDatalist(db.products);
-  addItem();
-  calcInvoice();
-}
-
-function addItem() {
-  const d = document.createElement('div');
-  d.className = 'itemrow';
-  d.innerHTML = `<div class="field wide"><label>Item / Product (type to search or enter a name)</label><div class="item-search"><input class="itProduct" list="productOptions" placeholder="Type product name or SKU"><button type="button" class="search-btn itSearchBtn">Search</button></div><input class="itProductId" type="hidden"></div><div class="field"><label>Qty</label><input class="itQty" type="number" min="1" value="1"></div><div class="field"><label>Unit Price</label><input class="itPrice" type="number" min="0" step=".01"></div><button type="button" title="Remove">Remove</button>`;
-
-  const name = d.querySelector('.itProduct');
-  name.addEventListener('input', () => {
-    const val = name.value.trim().toLowerCase();
-    const p = db.products.find(x => x.name.toLowerCase() === val || (x.sku || '').toLowerCase() === val);
-    d.querySelector('.itProductId').value = p ? p.id : '';
-    if (p) {
-      name.value = p.name;
-      d.querySelector('.itPrice').value = p.price;
-    }
-    calcInvoice();
-  });
-
-  d.querySelector('.itSearchBtn').onclick = () => {
-    const q = name.value.trim().toLowerCase();
-    if (!q) return alert('Enter product name or SKU to search.');
-    const matches = db.products.filter(p => (p.name + ' ' + (p.sku || '')).toLowerCase().includes(q));
-    if (matches.length === 1) {
-      name.value = matches[0].name;
-      d.querySelector('.itProductId').value = matches[0].id;
-      d.querySelector('.itPrice').value = matches[0].price;
-      syncProductDatalist(db.products);
-      calcInvoice();
-    } else if (matches.length > 1) {
-      syncProductDatalist(matches);
-      name.focus();
-      alert(matches.length + ' matching products found. Select one from the suggestions.');
-    } else {
-      syncProductDatalist(db.products);
-      alert('No matching product found.');
-    }
-  };
-
-  name.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      d.querySelector('.itSearchBtn').click();
-    }
-  });
-
-  d.querySelectorAll('.itQty,.itPrice').forEach(x => { x.oninput = calcInvoice; });
-  d.querySelector('button[title="Remove"]').onclick = () => { d.remove(); calcInvoice(); };
-  $('invoiceItems').appendChild(d);
-  calcInvoice();
-}
-
-$('addItem').onclick = addItem;
-$('discount').oninput = calcInvoice;
-$('paid').oninput = calcInvoice;
-
-function customerKey(s) {
-  const phone = (s.phone || '').trim();
-  return phone ? 'phone:' + phone : 'name:' + (s.customer || 'Walk-in Customer').trim().toLowerCase();
-}
-
-function refreshDueCustomers() {
-  const q = ($('dueCustomerSearch')?.value || '').trim().toLowerCase();
-  const keys = [...new Set(db.sales.filter(s => s.status !== 'cancelled' && (Number(s.due) || 0) > 0).map(customerKey))];
-  const old = $('dueCustomer').value;
-  const filtered = keys.filter(k => {
-    const sale = db.sales.find(s => customerKey(s) === k && (Number(s.due) || 0) > 0);
-    return ((sale?.customer || '') + ' ' + (sale?.phone || '')).toLowerCase().includes(q);
-  });
-  $('dueCustomer').innerHTML = '<option value="">Select customer</option>' + filtered.map(k => {
-    const sale = db.sales.find(s => customerKey(s) === k && (Number(s.due) || 0) > 0);
-    return `<option value="${esc(k)}">${esc(sale?.customer || 'Customer')} — ${esc(sale?.phone || 'No phone')}</option>`;
-  }).join('');
-  if (filtered.includes(old)) $('dueCustomer').value = old;
-  refreshDueInvoices();
-}
-
-function refreshDueInvoices() {
-  const key = $('dueCustomer').value;
-  const q = ($('dueInvoiceSearch')?.value || '').trim().toLowerCase();
-  const old = $('dueInvoice').value;
-  const rows = db.sales.filter(s => s.status !== 'cancelled' && customerKey(s) === key && (Number(s.due) || 0) > 0);
-  const filtered = rows.filter(s => (s.no + ' ' + s.date).toLowerCase().includes(q));
-  $('dueInvoice').innerHTML = '<option value="">Select invoice</option>' + filtered.map(s =>
-    `<option value="${s.id}">${esc(s.no)} | ${esc(s.date)} | Due ${money(s.due)}</option>`
-  ).join('');
-  $('dueInvoice').disabled = !filtered.length;
-  if (filtered.some(s => s.id === old)) $('dueInvoice').value = old;
-  updateDuePreview();
-}
-
-$('dueCustomerSearch').oninput = refreshDueCustomers;
-$('dueInvoiceSearch').oninput = refreshDueInvoices;
-
-function updateDuePreview() {
-  const s = db.sales.find(x => x.id === $('dueInvoice').value);
-  const due = Number(s?.due) || 0;
-  const amt = Number($('dueAmount').value) || 0;
-  $('dueBalance').value = money(due);$('dueRemaining').value = money(Math.max(0, due - amt));
-}
-
-$('dueCustomer').onchange = refreshDueInvoices;
-$('dueInvoice').onchange = updateDuePreview;
-$('dueAmount').oninput = updateDuePreview;
-$('dueDate').value = today();
-
-$('clearDuePayment').onclick = () => {
-  $('dueCustomer').value = '';$('dueInvoice').value = '';
-  $('dueAmount').value = '';$('dueDate').value = today();
-  $('dueMethod').value = 'Cash';$('dueNote').value = '';
-  refreshDueInvoices();
-};
-
-$('saveDuePayment').onclick = () => {
-  const sale = db.sales.find(x => x.id === $('dueInvoice').value);
-  const amount = Number($('dueAmount').value);
-  const date = $('dueDate').value;
-  if (!sale) return alert('Select a customer and outstanding invoice.');
-  if (!date) return alert('Payment Date is required.');
-  if (!Number.isFinite(amount) || amount <= 0) return alert('Enter a valid payment amount.');
-  const due = Number(sale.due) || 0;
-  if (amount > due + 0.000001) return alert('Payment cannot exceed the outstanding invoice due.');
-
-  const payment = {
-    id: uid(),
-    receiptNo: 'DUE-' + date.replaceAll('-', '') + '-' + String(db.payments.length + 1).padStart(4, '0'),
-    saleId: sale.id,
-    invoiceNo: sale.no,
-    customer: sale.customer,
-    phone: sale.phone || '',
-    date,
-    amount,
-    method: $('dueMethod').value,
-    note: $('dueNote').value.trim()
-  };
-
-  sale.paid = (Number(sale.paid) || 0) + amount;
-  sale.due = Math.max(0, Number(sale.total) - sale.paid);
-  db.payments.unshift(payment);
-  save();
-  printDueReceipt(payment, sale);
-  $('dueAmount').value = '';
-  $('dueNote').value = '';$('dueDate').value = today();
-  refreshDueCustomers();
-};
-
-function printAndReturnHome() {
-  let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
-    window.removeEventListener('afterprint', finish);
-    $('printArea').classList.add('hidden');
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
-    document.querySelector('[data-tab="dashboard"]').classList.add('active');
-    document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
-    $('dashboard').classList.remove('hidden');
-  };
-  window.addEventListener('afterprint', finish);
-  setTimeout(() => {
-    window.print();
-    setTimeout(finish, 800);
-  }, 50);
-}
-
-function printDueReceipt(payment, sale) {
-  $('printArea').innerHTML = `<div class="print-invoice"><div class="invoice-top"><div><h1>AA Electrics</h1><p>সিটি হার্ট রোড, ডাবতলা, তেরখাদিয়া, রাজশাহী।<br>Phone: 01864482848</p><p><b>Due Payment Receipt</b></p></div><div><b>Receipt:</b> ${esc(payment.receiptNo)}<br><b>Payment Date:</b> ${esc(payment.date)}</div></div><p><b>Customer:</b> ${esc(payment.customer)}<br><b>Phone:</b> ${esc(payment.phone || '-')}<br><b>Invoice:</b> ${esc(payment.invoiceNo)}</p><table><tbody><tr><th>Payment Method</th><td>${esc(payment.method)}</td></tr><tr><th>Amount Received</th><td><b>${money(payment.amount)}</b></td></tr><tr><th>Note</th><td>${esc(payment.note || '-')}</td></tr></tbody></table><div class="total">Invoice Total: ${money(sale.total)}<br>Total Paid: ${money(sale.paid)}<br>Remaining Due: ${money(sale.due)}</div><p><b>Amount in Words:</b> ${takaInWords(payment.amount)}</p><p style="margin-top:22mm;text-align:right">________________________<br>Authorized Signature</p><p class="thanks">Thank you!</p></div>`;
-  $('printArea').classList.remove('hidden');
-  printAndReturnHome();
-}
-
-window.reprintDue = x => {
-  const pmt = db.payments.find(p => p.id === x);
-  const sale = db.sales.find(s => s.id === pmt?.saleId);
-  if (pmt && sale) printDueReceipt(pmt, sale);
-};
-$('paymentSearch').oninput = renderPayments;
-
-function getItems() {
-  return [...document.querySelectorAll('.itemrow')].map(r => {
-    const name = r.querySelector('.itProduct').value.trim();
-    const p = db.products.find(x => x.id === r.querySelector('.itProductId').value);
-    return name ? {
-      productId: p?.id || null,
-      name: p?.name || name,
-      qty: +r.querySelector('.itQty').value || 0,
-      price: +r.querySelector('.itPrice').value || 0,
-      cost: p?.cost || 0
-    } : null;
-  }).filter(x => x && x.qty > 0);
-}
-
-function calcInvoice() {
-  const sub = getItems().reduce((s, x) => s + x.qty * x.price, 0);
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      document.getElementById('status').textContent = 'App is working properly.';
+    });
+  </script>
+</body>
+</html>
