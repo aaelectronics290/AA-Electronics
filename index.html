@@ -1,115 +1,705 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Web App</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AA Electronics — Invoice & Stock Management</title>
   <style>
     :root {
-      --primary: #1769aa;
-      --primary-dark: #0f4c81;
-      --bg: #f3f6fa;
+      --primary: #0369a1;
+      --primary-dark: #075985;
+      --bg: #f8fafc;
       --card: #ffffff;
-      --text: #1d2937;
+      --text: #0f172a;
       --muted: #64748b;
-      --border: #dce3eb;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
     header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #ffffff;
-      padding: 20px 24px;
-      border-radius: 12px;
-      margin-bottom: 18px;
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-
-    header h1 {
-      margin: 0;
-      font-size: 24px;
+    header h1 { font-size: 20px; font-weight: 700; }
+    header p { font-size: 13px; opacity: 0.9; }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 24px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
     }
-
-    header p {
-      margin: 6px 0 0;
-      opacity: 0.9;
+    .nav-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
       font-size: 14px;
     }
-
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    main {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(18, 36, 58, 0.05);
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-
+    .card h2 {
+      font-size: 17px;
+      margin-bottom: 14px;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(3, 105, 161, 0.25);
+      border-color: var(--primary);
+    }
+    .upper-field, #printArea { text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+    th { background: #f1f5f9; font-weight: 700; }
+    .right { text-align: right; }
     .btn {
-      display: inline-block;
-      background: var(--primary);
-      color: #ffffff;
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 600;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
       cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
     }
-
-    .btn:hover {
-      background: var(--primary-dark);
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .summary-box {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 15px;
     }
+    .words-line { margin-top: 10px; font-size: 13px; font-weight: 600; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .stat span { font-size: 12px; color: var(--muted); display: block; }
+    .stat strong { font-size: 18px; color: var(--primary-dark); }
 
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      padding: 18px 0 6px;
+    @media print {
+      header, .nav-tabs, .no-print { display: none !important; }
+      body { background: #fff; margin: 0; }
+      main { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Project Title</h1>
-      <p>Ready for GitHub editing</p>
-    </header>
+  <header>
+    <div>
+      <h1>AA Electronics</h1>
+      <p>City Heart Road, Dabtola, Terokhadia, Rajshahi · Phone: 01864482848</p>
+    </div>
+    <div id="todayBadge" style="font-size:13px;font-weight:600;"></div>
+  </header>
 
-    <main class="card" id="app">
-      <h2>Welcome</h2>
-      <p>Add your sections, forms, tables, or scripts here.</p>
-      <button type="button" class="btn" id="demoBtn">Click Me</button>
-      <p id="status"></p>
-    </main>
+  <nav class="nav-tabs">
+    <button class="nav-btn active" data-tab="invoice">Sales Invoice</button>
+    <button class="nav-btn" data-tab="stock">Stock</button>
+    <button class="nav-btn" data-tab="due">Due Collection</button>
+    <button class="nav-btn" data-tab="expense">Purchase & Expense</button>
+    <button class="nav-btn" data-tab="balance">Balance Sheet</button>
+  </nav>
 
-    <footer>
-      Built with HTML, CSS &amp; JavaScript
-    </footer>
-  </div>
+  <main>
+    <!-- 1. SALES INVOICE -->
+    <section id="tab-invoice" class="tab-panel active">
+      <div class="card" id="printArea">
+        <h2>Sales Invoice</h2>
+        <div class="grid-3">
+          <div>
+            <label for="invNo">Invoice No</label>
+            <input id="invNo" class="upper-field" value="INV-1001" />
+          </div>
+          <div>
+            <label for="invDate">Date</label>
+            <input id="invDate" type="date" />
+          </div>
+          <div>
+            <label for="invCustomer">Customer Name</label>
+            <input id="invCustomer" class="upper-field" placeholder="WALK-IN CUSTOMER" />
+          </div>
+          <div>
+            <label for="invPhone">Phone</label>
+            <input id="invPhone" class="upper-field" placeholder="01XXXXXXXXX" />
+          </div>
+          <div>
+            <label for="invDiscount">Discount (BDT)</label>
+            <input id="invDiscount" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label for="invPaid">Paid Amount (BDT)</label>
+            <input id="invPaid" type="number" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+
+        <div class="card no-print" style="margin-top:16px;background:#f8fafc;">
+          <h2 style="font-size:15px;">Add Item</h2>
+          <div class="grid-3">
+            <div>
+              <label for="itemProduct">Product</label>
+              <input id="itemProduct" list="invoiceProductOptions" class="upper-field" placeholder="SPLIT AC / LED LIGHT / IPS" />
+              <datalist id="invoiceProductOptions">
+                <option value="SPLIT AC"></option>
+                <option value="MICROWAVE OVEN"></option>
+                <option value="RICE COOKER"></option>
+                <option value="LED LIGHT"></option>
+                <option value="IPS UNIT"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="itemBrand">Brand</label>
+              <input id="itemBrand" list="invoiceBrandOptions" class="upper-field" placeholder="BRAND" />
+              <datalist id="invoiceBrandOptions">
+                <option value="GREE"></option>
+                <option value="WALTON"></option>
+                <option value="SINGER"></option>
+                <option value="VISION"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="itemQty">Qty</label>
+              <input id="itemQty" type="number" min="1" value="1" />
+            </div>
+            <div>
+              <label for="itemPrice">Unit Price (BDT)</label>
+              <input id="itemPrice" type="number" min="0" step="0.01" value="0" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary" id="addItemBtn" type="button">+ Add to Invoice</button>
+            </div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Brand</th>
+              <th class="right">Qty</th>
+              <th class="right">Unit Price</th>
+              <th class="right">Amount</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="invoiceItemsBody"></tbody>
+        </table>
+
+        <div class="summary-box">
+          <div>Subtotal: <span id="sumSubtotal">BDT 0.00</span></div>
+          <div>Discount: <span id="sumDiscount">BDT 0.00</span></div>
+          <div>Total: <span id="sumTotal">BDT 0.00</span></div>
+          <div>Paid: <span id="sumPaid">BDT 0.00</span></div>
+          <div>Due: <span id="sumDue">BDT 0.00</span></div>
+        </div>
+
+        <p class="words-line">Amount in Words: <span id="amountInWords">Taka Zero Only</span></p>
+
+        <div style="margin-top:12px;">
+          <label for="invNote">Note / Warranty Info</label>
+          <textarea id="invNote" class="upper-field" rows="2" placeholder="WARRANTY OR DELIVERY NOTE"></textarea>
+        </div>
+
+        <div class="actions no-print">
+          <button class="btn btn-success" id="saveInvoiceBtn" type="button">Save Invoice</button>
+          <button class="btn btn-primary" id="printInvoiceBtn" type="button">Print</button>
+          <button class="btn btn-outline" id="downloadInvoiceBtn" type="button">Download HTML</button>
+          <button class="btn btn-outline" id="clearInvoiceBtn" type="button">New / Clear</button>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Saved Invoices</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice No</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th class="right">Total</th>
+              <th class="right">Due</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="savedInvoicesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. STOCK -->
+    <section id="tab-stock" class="tab-panel">
+      <div class="card">
+        <h2>Stock Management</h2>
+        <div class="grid-3">
+          <div>
+            <label for="stockName">Product Name</label>
+            <input id="stockName" class="upper-field" placeholder="PRODUCT NAME" />
+          </div>
+          <div>
+            <label for="stockQty">Quantity</label>
+            <input id="stockQty" type="number" min="0" value="1" />
+          </div>
+          <div>
+            <label for="stockRate">Unit Value (BDT)</label>
+            <input id="stockRate" type="number" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="addStockBtn" type="button">Save Stock Item</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="right">Qty</th>
+              <th class="right">Unit Value</th>
+              <th class="right">Total Value</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. DUE COLLECTION -->
+    <section id="tab-due" class="tab-panel">
+      <div class="card">
+        <h2>Due Invoices & Collection</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th class="right">Total</th>
+              <th class="right">Due</th>
+              <th>Collect (BDT)</th>
+            </tr>
+          </thead>
+          <tbody id="dueBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. PURCHASE & EXPENSE -->
+    <section id="tab-expense" class="tab-panel">
+      <div class="card">
+        <h2>Purchase & Expense Entry</h2>
+        <div class="grid-3">
+          <div>
+            <label for="expType">Type</label>
+            <select id="expType">
+              <option value="Purchase">Purchase</option>
+              <option value="Expense">Expense</option>
+            </select>
+          </div>
+          <div>
+            <label for="expTitle">Description</label>
+            <input id="expTitle" class="upper-field" placeholder="SUPPLIER / SHOP EXPENSE" />
+          </div>
+          <div>
+            <label for="expAmount">Amount (BDT)</label>
+            <input id="expAmount" type="number" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="addExpBtn" type="button">Add Entry</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th class="right">Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenseBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. BALANCE SHEET -->
+    <section id="tab-balance" class="tab-panel">
+      <div class="card">
+        <h2>Balance Sheet Overview</h2>
+        <div class="stats-grid" id="balanceStats"></div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const appState = {
-      ready: true
+    const DB_KEY = "aa_electronics_clean_v1";
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const fmtBDT = (n) => "BDT " + Number(n || 0).toFixed(2);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    function numberToWords(num) {
+      const n = Math.floor(Math.abs(Number(num) || 0));
+      if (n === 0) return "Zero";
+      const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+        "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+      const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+      function chunk(x) {
+        let out = "";
+        if (x >= 100) { out += ones[Math.floor(x / 100)] + " Hundred"; x %= 100; if (x) out += " "; }
+        if (x >= 20) { out += tens[Math.floor(x / 10)]; if (x % 10) out += " " + ones[x % 10]; }
+        else if (x > 0) out += ones[x];
+        return out;
+      }
+      const scales = [[1e7, "Crore"], [1e5, "Lakh"], [1e3, "Thousand"], [1, ""]];
+      let rem = n, parts = [];
+      for (const [val, label] of scales) {
+        if (rem >= val) {
+          const q = Math.floor(rem / val);
+          rem %= val;
+          parts.push(chunk(q) + (label ? " " + label : ""));
+        }
+      }
+      return parts.join(" ");
+    }
+
+    function amountInWordsBDT(amount) {
+      const rounded = Math.round((Number(amount) || 0) * 100) / 100;
+      const taka = Math.floor(rounded);
+      const paisa = Math.round((rounded - taka) * 100);
+      return "Taka " + numberToWords(taka) + (paisa ? " and " + numberToWords(paisa) + " Paisa" : "") + " Only";
+    }
+
+    let state = JSON.parse(localStorage.getItem(DB_KEY) || "null") || {
+      invoices: [],
+      stock: [
+        { id: "s1", name: "SPLIT AC 1.5 TON", qty: 5, rate: 52000 },
+        { id: "s2", name: "LED LIGHT 18W", qty: 40, rate: 250 }
+      ],
+      expenses: []
     };
 
-    document.getElementById('demoBtn').addEventListener('click', () => {
-      document.getElementById('status').textContent = 'App is working properly.';
+    let draftItems = [];
+
+    function saveState() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    // Auto uppercase on invoice upper-field inputs
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el && el.classList && el.classList.contains("upper-field") && typeof el.value === "string") {
+        const start = el.selectionStart, end = el.selectionEnd;
+        const upper = el.value.toUpperCase();
+        if (upper !== el.value) {
+          el.value = upper;
+          if (document.activeElement === el && typeof start === "number") {
+            el.setSelectionRange(start, end);
+          }
+        }
+      }
+      if (["invDiscount", "invPaid"].includes(el.id)) renderInvoiceSummary();
     });
+
+    // Tabs
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderInvoiceItems() {
+      const body = document.getElementById("invoiceItemsBody");
+      body.innerHTML = draftItems.map((it, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${esc(it.name)}</td>
+          <td>${esc(it.brand || "-")}</td>
+          <td class="right">${it.qty}</td>
+          <td class="right">${fmtBDT(it.price)}</td>
+          <td class="right">${fmtBDT(it.qty * it.price)}</td>
+          <td class="no-print"><button class="btn btn-danger" onclick="removeDraftItem(${idx})">X</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" style="text-align:center;color:#64748b;">No items added</td></tr>`;
+      renderInvoiceSummary();
+    }
+
+    window.removeDraftItem = (idx) => {
+      draftItems.splice(idx, 1);
+      renderInvoiceItems();
+    };
+
+    function renderInvoiceSummary() {
+      const subtotal = draftItems.reduce((s, it) => s + it.qty * it.price, 0);
+      const discount = Math.max(0, Number(document.getElementById("invDiscount").value || 0));
+      const total = Math.max(0, subtotal - discount);
+      const paid = Math.max(0, Number(document.getElementById("invPaid").value || 0));
+      const due = Math.max(0, total - paid);
+
+      document.getElementById("sumSubtotal").textContent = fmtBDT(subtotal);
+      document.getElementById("sumDiscount").textContent = fmtBDT(discount);
+      document.getElementById("sumTotal").textContent = fmtBDT(total);
+      document.getElementById("sumPaid").textContent = fmtBDT(paid);
+      document.getElementById("sumDue").textContent = fmtBDT(due);
+      document.getElementById("amountInWords").textContent = amountInWordsBDT(total);
+    }
+
+    document.getElementById("addItemBtn").addEventListener("click", () => {
+      const name = document.getElementById("itemProduct").value.trim().toUpperCase();
+      const brand = document.getElementById("itemBrand").value.trim().toUpperCase();
+      const qty = Math.max(1, parseInt(document.getElementById("itemQty").value || "1", 10));
+      const price = Math.max(0, Number(document.getElementById("itemPrice").value || 0));
+      if (!name) return alert("Product name din.");
+      draftItems.push({ name, brand, qty, price });
+      document.getElementById("itemProduct").value = "";
+      document.getElementById("itemBrand").value = "";
+      document.getElementById("itemQty").value = "1";
+      document.getElementById("itemPrice").value = "0";
+      renderInvoiceItems();
+    });
+
+    document.getElementById("saveInvoiceBtn").addEventListener("click", () => {
+      if (!draftItems.length) return alert("Ontoto ekta item add korun.");
+      const subtotal = draftItems.reduce((s, it) => s + it.qty * it.price, 0);
+      const discount = Math.max(0, Number(document.getElementById("invDiscount").value || 0));
+      const total = Math.max(0, subtotal - discount);
+      const paid = Math.max(0, Number(document.getElementById("invPaid").value || 0));
+      const due = Math.max(0, total - paid);
+
+      const inv = {
+        id: Date.now().toString(36),
+        no: (document.getElementById("invNo").value || "INV-" + (state.invoices.length + 1001)).toUpperCase(),
+        date: document.getElementById("invDate").value || todayStr(),
+        customer: (document.getElementById("invCustomer").value || "WALK-IN CUSTOMER").toUpperCase(),
+        phone: (document.getElementById("invPhone").value || "-").toUpperCase(),
+        note: (document.getElementById("invNote").value || "").toUpperCase(),
+        items: [...draftItems],
+        discount, total, paid, due
+      };
+
+      state.invoices.unshift(inv);
+      saveState();
+      alert("Invoice saved: " + inv.no);
+    });
+
+    document.getElementById("printInvoiceBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("downloadInvoiceBtn").addEventListener("click", () => {
+      const content = document.getElementById("printArea").outerHTML;
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>AA Electronics Invoice</title>
+        <style>body{font-family:Arial,sans-serif;padding:24px;text-transform:uppercase;}table{width:100%;border-collapse:collapse;}th,td{border-bottom:1px solid #cbd5e1;padding:8px;text-align:left;}.right{text-align:right;}.no-print{display:none;}</style>
+        </head><body>${content}</body></html>`;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (document.getElementById("invNo").value || "Invoice") + ".html";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+
+    document.getElementById("clearInvoiceBtn").addEventListener("click", () => {
+      draftItems = [];
+      document.getElementById("invNo").value = "INV-" + (1001 + state.invoices.length);
+      document.getElementById("invCustomer").value = "";
+      document.getElementById("invPhone").value = "";
+      document.getElementById("invDiscount").value = "0";
+      document.getElementById("invPaid").value = "0";
+      document.getElementById("invNote").value = "";
+      renderInvoiceItems();
+    });
+
+    window.loadInvoice = (id) => {
+      const inv = state.invoices.find((x) => x.id === id);
+      if (!inv) return;
+      document.getElementById("invNo").value = inv.no;
+      document.getElementById("invDate").value = inv.date;
+      document.getElementById("invCustomer").value = inv.customer;
+      document.getElementById("invPhone").value = inv.phone;
+      document.getElementById("invDiscount").value = inv.discount;
+      document.getElementById("invPaid").value = inv.paid;
+      document.getElementById("invNote").value = inv.note || "";
+      draftItems = inv.items.map((x) => ({ ...x }));
+      renderInvoiceItems();
+    };
+
+    window.collectDue = (id) => {
+      const inv = state.invoices.find((x) => x.id === id);
+      if (!inv || inv.due <= 0) return;
+      const amt = Number(prompt(`Due: ${inv.due}. Koto taka collect hoyeche?`, inv.due));
+      if (!amt || amt <= 0) return;
+      const pay = Math.min(inv.due, amt);
+      inv.paid += pay;
+      inv.due = Math.max(0, inv.total - inv.paid);
+      saveState();
+    };
+
+    document.getElementById("addStockBtn").addEventListener("click", () => {
+      const name = document.getElementById("stockName").value.trim().toUpperCase();
+      const qty = Math.max(0, parseInt(document.getElementById("stockQty").value || "0", 10));
+      const rate = Math.max(0, Number(document.getElementById("stockRate").value || 0));
+      if (!name) return;
+      state.stock.push({ id: Date.now().toString(36), name, qty, rate });
+      document.getElementById("stockName").value = "";
+      saveState();
+    });
+
+    window.deleteStock = (id) => {
+      state.stock = state.stock.filter((x) => x.id !== id);
+      saveState();
+    };
+
+    document.getElementById("addExpBtn").addEventListener("click", () => {
+      const type = document.getElementById("expType").value;
+      const title = document.getElementById("expTitle").value.trim().toUpperCase();
+      const amount = Math.max(0, Number(document.getElementById("expAmount").value || 0));
+      if (!title || amount <= 0) return;
+      state.expenses.unshift({ id: Date.now().toString(36), date: todayStr(), type, title, amount });
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmount").value = "0";
+      saveState();
+    });
+
+    window.deleteExp = (id) => {
+      state.expenses = state.expenses.filter((x) => x.id !== id);
+      saveState();
+    };
+
+    function renderAll() {
+      renderInvoiceItems();
+
+      document.getElementById("savedInvoicesBody").innerHTML = state.invoices.map((inv) => `
+        <tr>
+          <td>${esc(inv.no)}</td>
+          <td>${esc(inv.date)}</td>
+          <td>${esc(inv.customer)}</td>
+          <td class="right">${fmtBDT(inv.total)}</td>
+          <td class="right">${fmtBDT(inv.due)}</td>
+          <td><button class="btn btn-outline" onclick="loadInvoice('${inv.id}')">View</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No saved invoices</td></tr>`;
+
+      document.getElementById("stockBody").innerHTML = state.stock.map((s) => `
+        <tr>
+          <td>${esc(s.name)}</td>
+          <td class="right">${s.qty}</td>
+          <td class="right">${fmtBDT(s.rate)}</td>
+          <td class="right">${fmtBDT(s.qty * s.rate)}</td>
+          <td><button class="btn btn-danger" onclick="deleteStock('${s.id}')">Delete</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">No stock items</td></tr>`;
+
+      const dueList = state.invoices.filter((x) => x.due > 0);
+      document.getElementById("dueBody").innerHTML = dueList.map((inv) => `
+        <tr>
+          <td>${esc(inv.no)}</td>
+          <td>${esc(inv.customer)}</td>
+          <td>${esc(inv.phone)}</td>
+          <td class="right">${fmtBDT(inv.total)}</td>
+          <td class="right">${fmtBDT(inv.due)}</td>
+          <td><button class="btn btn-success" onclick="collectDue('${inv.id}')">Collect</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No pending dues</td></tr>`;
+
+      document.getElementById("expenseBody").innerHTML = state.expenses.map((ex) => `
+        <tr>
+          <td>${esc(ex.date)}</td>
+          <td>${esc(ex.type)}</td>
+          <td>${esc(ex.title)}</td>
+          <td class="right">${fmtBDT(ex.amount)}</td>
+          <td><button class="btn btn-danger" onclick="deleteExp('${ex.id}')">Delete</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">No entries</td></tr>`;
+
+      const totalSales = state.invoices.reduce((s, x) => s + x.total, 0);
+      const totalPaid = state.invoices.reduce((s, x) => s + x.paid, 0);
+      const totalDue = state.invoices.reduce((s, x) => s + x.due, 0);
+      const stockVal = state.stock.reduce((s, x) => s + x.qty * x.rate, 0);
+      const totalOut = state.expenses.reduce((s, x) => s + x.amount, 0);
+      const cashEst = totalPaid - totalOut;
+      const totalAssets = cashEst + totalDue + stockVal;
+
+      document.getElementById("balanceStats").innerHTML = `
+        <div class="stat"><span>Total Sales</span><strong>${fmtBDT(totalSales)}</strong></div>
+        <div class="stat"><span>Cash Collected</span><strong>${fmtBDT(totalPaid)}</strong></div>
+        <div class="stat"><span>Customer Due</span><strong>${fmtBDT(totalDue)}</strong></div>
+        <div class="stat"><span>Stock Value</span><strong>${fmtBDT(stockVal)}</strong></div>
+        <div class="stat"><span>Purchase & Expense</span><strong>${fmtBDT(totalOut)}</strong></div>
+        <div class="stat"><span>Estimated Assets</span><strong>${fmtBDT(totalAssets)}</strong></div>
+      `;
+    }
+
+    document.getElementById("todayBadge").textContent = "Date: " + todayStr();
+    document.getElementById("invDate").value = todayStr();
+    renderAll();
   </script>
 </body>
 </html>
