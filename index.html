@@ -23,7 +23,7 @@
       shopName: "AA Electronics",
       shopAddress: "ডাবতলা রোড, তেরখাদিয়া, রাজশাহী",
       shopPhone: "",
-      activeTab: "invoice", // "invoice" | "stock" | "history"
+      activeTab: "invoice",
       stock: [
         { id: 1, name: "LED Bulb 12W", price: 140, qty: 50 },
         { id: 2, name: "Ceiling Fan", price: 3200, qty: 12 },
@@ -41,21 +41,29 @@
       selectedQty: 1
     };
 
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return cloneDefault();
         const parsed = JSON.parse(raw);
+        const base = cloneDefault();
         return {
-          ...structuredClone(defaultState),
+          ...base,
           ...parsed,
+          stock: Array.isArray(parsed.stock) ? parsed.stock : base.stock,
+          invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
           currentInvoice: {
-            ...structuredClone(defaultState.currentInvoice),
-            ...(parsed.currentInvoice || {})
+            ...base.currentInvoice,
+            ...(parsed.currentInvoice || {}),
+            items: Array.isArray(parsed.currentInvoice?.items) ? parsed.currentInvoice.items : []
           }
         };
       } catch (e) {
-        return structuredClone(defaultState);
+        return cloneDefault();
       }
     }
 
@@ -79,13 +87,12 @@
     }
 
     function getInvoiceTotals(inv) {
-      const subtotal = (inv.items || []).reduce((sum, item) => sum + item.price * item.qty, 0);
+      const subtotal = (inv.items || []).reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
       const discount = Math.max(0, Number(inv.discount) || 0);
       const total = Math.max(0, subtotal - discount);
       return { subtotal, discount, total };
     }
 
-    // Actions
     function setTab(tab) {
       state.activeTab = tab;
       saveState();
@@ -101,7 +108,7 @@
         return;
       }
       if (product.qty < qty) {
-        alert(`স্টকে পর্যাপ্ত পরিমাণ নেই। বর্তমান স্টক: ${product.qty}`);
+        alert("স্টকে পর্যাপ্ত পরিমাণ নেই। বর্তমান স্টক: " + product.qty);
         return;
       }
 
@@ -109,7 +116,7 @@
       if (existing) {
         const nextQty = existing.qty + qty;
         if (product.qty < nextQty) {
-          alert(`মোট পরিমাণ স্টকের চেয়ে বেশি হয়ে যাচ্ছে। সর্বোচ্চ ${product.qty}টি দেওয়া যাবে।`);
+          alert("মোট পরিমাণ স্টকের চেয়ে বেশি হয়ে যাচ্ছে। সর্বোচ্চ " + product.qty + "টি দেওয়া যাবে।");
           return;
         }
         existing.qty = nextQty;
@@ -139,7 +146,6 @@
         return;
       }
 
-      // Deduct stock
       for (const item of state.currentInvoice.items) {
         const prod = state.stock.find(p => p.id === item.productId);
         if (prod) {
@@ -151,9 +157,9 @@
       const invoiceRecord = {
         id: "INV-" + Date.now().toString().slice(-6),
         date: new Date().toLocaleString("bn-BD"),
-        customerName: state.currentInvoice.customerName.trim() || "Walk-in Customer",
-        customerPhone: state.currentInvoice.customerPhone.trim(),
-        items: structuredClone(state.currentInvoice.items),
+        customerName: (state.currentInvoice.customerName || "").trim() || "Walk-in Customer",
+        customerPhone: (state.currentInvoice.customerPhone || "").trim(),
+        items: JSON.parse(JSON.stringify(state.currentInvoice.items)),
         subtotal,
         discount,
         total
@@ -237,25 +243,29 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `aa-electronics-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = "aa-electronics-backup-" + new Date().toISOString().slice(0, 10) + ".json";
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function importBackup(event) {
-      const file = event.target.files?.[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
           if (!imported || typeof imported !== "object") throw new Error("Invalid file");
+          const base = cloneDefault();
           state = {
-            ...structuredClone(defaultState),
+            ...base,
             ...imported,
+            stock: Array.isArray(imported.stock) ? imported.stock : base.stock,
+            invoices: Array.isArray(imported.invoices) ? imported.invoices : [],
             currentInvoice: {
-              ...structuredClone(defaultState.currentInvoice),
-              ...(imported.currentInvoice || {})
+              ...base.currentInvoice,
+              ...(imported.currentInvoice || {}),
+              items: Array.isArray(imported.currentInvoice?.items) ? imported.currentInvoice.items : []
             }
           };
           saveState();
@@ -318,7 +328,7 @@
               </select>
 
               <div class="flex gap-2">
-                <input type="number" min="1" value="${state.selectedQty}"
+                <input type="number" min="1" value="${escapeHtml(state.selectedQty)}"
                   oninput="state.selectedQty = this.value; saveState();"
                   class="w-24 border rounded-lg px-3 py-2" />
                 <button onclick="addItemToInvoice()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">
@@ -329,7 +339,7 @@
 
             <div class="border-t pt-3">
               <label class="block text-sm font-medium mb-1">ডিসকাউন্ট (টাকা)</label>
-              <input type="number" min="0" value="${state.currentInvoice.discount}"
+              <input type="number" min="0" value="${escapeHtml(state.currentInvoice.discount)}"
                 oninput="state.currentInvoice.discount = this.value; saveState(); render();"
                 class="w-full border rounded-lg px-3 py-2" />
             </div>
@@ -467,7 +477,7 @@
                 <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(inv.id)}</td>
                 <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(inv.date)}</td>
                 <td class="py-2.5 px-3 font-medium">${escapeHtml(inv.customerName)}</td>
-                <td class="py-2.5 px-3 text-xs">${escapeHtml(inv.items.map(i => `${i.name} (${i.qty})`).join(", "))}</td>
+                <td class="py-2.5 px-3 text-xs">${escapeHtml((inv.items || []).map(i => `${i.name} (${i.qty})`).join(", "))}</td>
                 <td class="py-2.5 px-3 text-right font-bold">${formatMoney(inv.total)}</td>
               </tr>
             `)
