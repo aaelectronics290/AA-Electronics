@@ -107,9 +107,8 @@
       border-bottom: 1px solid #e2e8f0;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
 
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input, select, textarea {
@@ -143,7 +142,7 @@
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
-    /* Product Showcase */
+    /* Product Showcase with Picture */
     .product-box {
       border: 1px solid #dbeafe;
       background: var(--blue-50);
@@ -154,7 +153,21 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .product-box h3 { font-size: 14px; color: var(--blue-900); }
+    .product-thumb {
+      height: 104px;
+      background: #ffffff;
+      border: 1px solid #e0f2fe;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .product-thumb svg {
+      width: 78px;
+      height: 78px;
+    }
+    .product-box h3 { font-size: 14px; color: var(--blue-900); margin-bottom: 2px; }
     .product-box p { font-size: 12px; color: #475569; }
     .product-price { font-size: 15px; font-weight: 800; color: var(--blue-700); }
 
@@ -505,388 +518,17 @@
     const STORAGE_KEY = "aa_electronics_portal_v2";
     const AUTH_KEY = "aa_electronics_auth_v2";
 
-    const DEFAULT_PRODUCTS = [
-      { name: "SPLIT AC", desc: "Inverter cooling unit for home & office", price: 54000 },
-      { name: "OVEN", desc: "Microwave & baking oven appliance", price: 11500 },
-      { name: "RICE COOKER", desc: "Auto-cook family rice cooker", price: 3200 },
-      { name: "LED LIGHT", desc: "Energy-saving bright LED lighting", price: 280 },
-      { name: "IPS", desc: "Reliable power backup inverter system", price: 18500 }
-    ];
-
-    const today = () => new Date().toISOString().slice(0, 10);
-    const fmt = (n) => "BDT " + Number(n || 0).toFixed(2);
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-
-    function toWords(num) {
-      const n = Math.floor(Math.abs(Number(num) || 0));
-      if (n === 0) return "Zero";
-      const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
-        "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
-      const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
-      function part(x) {
-        let out = "";
-        if (x >= 100) { out += ones[Math.floor(x / 100)] + " Hundred"; x %= 100; if (x) out += " "; }
-        if (x >= 20) { out += tens[Math.floor(x / 10)]; if (x % 10) out += " " + ones[x % 10]; }
-        else if (x > 0) out += ones[x];
-        return out;
-      }
-      const scales = [[1e7, "Crore"], [1e5, "Lakh"], [1e3, "Thousand"], [1, ""]];
-      let rem = n, list = [];
-      for (const [val, label] of scales) {
-        if (rem >= val) {
-          const q = Math.floor(rem / val);
-          rem %= val;
-          list.push(part(q) + (label ? " " + label : ""));
-        }
-      }
-      return list.join(" ");
-    }
-
-    function takaInWords(amount) {
-      const val = Math.round((Number(amount) || 0) * 100) / 100;
-      const taka = Math.floor(val);
-      const paisa = Math.round((val - taka) * 100);
-      return "Taka " + toWords(taka) + (paisa ? " and " + toWords(paisa) + " Paisa" : "") + " Only";
-    }
-
-    let auth = JSON.parse(localStorage.getItem(AUTH_KEY) || "null") || {
-      userId: "admin",
-      password: "123",
-      recoveryHint: "Default User ID: admin | Password: 123"
-    };
-
-    let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      invoices: [],
-      stock: [
-        { id: "st1", name: "SPLIT AC", qty: 4, rate: 54000 },
-        { id: "st2", name: "OVEN", qty: 6, rate: 11500 },
-        { id: "st3", name: "RICE COOKER", qty: 12, rate: 3200 },
-        { id: "st4", name: "LED LIGHT", qty: 50, rate: 280 },
-        { id: "st5", name: "IPS", qty: 5, rate: 18500 }
-      ],
-      expenses: []
-    };
-
-    let items = [];
-
-    function persistAuth() {
-      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-    }
-
-    function persistData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      renderAll();
-    }
-
-    function showPortal(loggedIn) {
-      document.getElementById("loginView").style.display = loggedIn ? "none" : "flex";
-      document.getElementById("appView").style.display = loggedIn ? "block" : "none";
-      if (loggedIn) renderAll();
-    }
-
-    // Login & Password Recovery
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value;
-      if (u === auth.userId && p === auth.password) {
-        sessionStorage.setItem("aa_logged_in", "1");
-        document.getElementById("loginMsg").textContent = "";
-        showPortal(true);
-      } else {
-        document.getElementById("loginMsg").textContent = "Invalid User ID or Password.";
-      }
-    });
-
-    document.getElementById("forgotPassBtn").addEventListener("click", () => {
-      const nextPass = prompt(`${auth.recoveryHint}\n\nSet a new password (or press Cancel):`, auth.password);
-      if (nextPass && nextPass.trim()) {
-        auth.password = nextPass.trim();
-        auth.recoveryHint = `User ID: ${auth.userId} | Updated Password: ${auth.password}`;
-        persistAuth();
-        document.getElementById("loginMsg").style.color = "#15803d";
-        document.getElementById("loginMsg").textContent = "Password updated. Please login.";
-      }
-    });
-
-    document.getElementById("resetCredsBtn").addEventListener("click", () => {
-      auth = { userId: "admin", password: "123", recoveryHint: "Default User ID: admin | Password: 123" };
-      persistAuth();
-      document.getElementById("loginMsg").style.color = "#0369a1";
-      document.getElementById("loginMsg").textContent = "Reset to User ID: admin, Password: 123";
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("aa_logged_in");
-      showPortal(false);
-    });
-
-    // Auto uppercase on upper-field inputs
-    document.addEventListener("input", (e) => {
-      const el = e.target;
-      if (el && el.classList && el.classList.contains("upper-field") && typeof el.value === "string") {
-        const s = el.selectionStart, end = el.selectionEnd;
-        const up = el.value.toUpperCase();
-        if (up !== el.value) {
-          el.value = up;
-          if (document.activeElement === el && typeof s === "number") el.setSelectionRange(s, end);
-        }
-      }
-      if (["invDiscount", "invPaid"].includes(el.id)) renderInvoiceTotals();
-    });
-
-    // Tabs
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    window.quickAddProduct = (name, price) => {
-      items.push({ name: String(name).toUpperCase(), qty: 1, rate: Number(price) || 0 });
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "invoice"));
-      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-invoice"));
-      renderLines();
-    };
-
-    function renderLines() {
-      const body = document.getElementById("lineItemsBody");
-      body.innerHTML = items.map((it, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${esc(it.name)}</td>
-          <td class="right">${it.qty}</td>
-          <td class="right">${fmt(it.rate)}</td>
-          <td class="right">${fmt(it.qty * it.rate)}</td>
-          <td class="no-print"><button class="btn btn-danger" type="button" onclick="removeLine(${idx})">X</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No items added</td></tr>`;
-      renderInvoiceTotals();
-    }
-
-    window.removeLine = (idx) => {
-      items.splice(idx, 1);
-      renderLines();
-    };
-
-    function renderInvoiceTotals() {
-      const subtotal = items.reduce((sum, it) => sum + it.qty * it.rate, 0);
-      const discount = Math.max(0, Number(document.getElementById("invDiscount").value || 0));
-      const net = Math.max(0, subtotal - discount);
-      const paid = Math.max(0, Number(document.getElementById("invPaid").value || 0));
-      const due = Math.max(0, net - paid);
-
-      document.getElementById("invSubtotal").textContent = fmt(subtotal);
-      document.getElementById("invDiscountView").textContent = fmt(discount);
-      document.getElementById("invNetTotal").textContent = fmt(net);
-      document.getElementById("invPaidView").textContent = fmt(paid);
-      document.getElementById("invDueView").textContent = fmt(due);
-      document.getElementById("invWords").textContent = takaInWords(net);
-    }
-
-    document.getElementById("addLineBtn").addEventListener("click", () => {
-      const name = document.getElementById("lineProduct").value.trim().toUpperCase();
-      const qty = Math.max(1, parseInt(document.getElementById("lineQty").value || "1", 10));
-      const rate = Math.max(0, Number(document.getElementById("lineRate").value || 0));
-      if (!name) return alert("Enter product name.");
-      items.push({ name, qty, rate });
-      document.getElementById("lineProduct").value = "";
-      document.getElementById("lineQty").value = "1";
-      document.getElementById("lineRate").value = "0";
-      renderLines();
-    });
-
-    document.getElementById("saveInvBtn").addEventListener("click", () => {
-      if (!items.length) return alert("Add at least one item.");
-      const subtotal = items.reduce((sum, it) => sum + it.qty * it.rate, 0);
-      const discount = Math.max(0, Number(document.getElementById("invDiscount").value || 0));
-      const total = Math.max(0, subtotal - discount);
-      const paid = Math.max(0, Number(document.getElementById("invPaid").value || 0));
-      const due = Math.max(0, total - paid);
-
-      const inv = {
-        id: Date.now().toString(36),
-        no: (document.getElementById("invNo").value || "INV-" + (1001 + data.invoices.length)).toUpperCase(),
-        date: document.getElementById("invDate").value || today(),
-        customer: (document.getElementById("invCustomer").value || "WALK-IN CUSTOMER").toUpperCase(),
-        phone: (document.getElementById("invPhone").value || "-").toUpperCase(),
-        remarks: (document.getElementById("invRemarks").value || "").toUpperCase(),
-        items: items.map((x) => ({ ...x })),
-        discount, total, paid, due
-      };
-
-      data.invoices.unshift(inv);
-      persistData();
-      alert("Saved " + inv.no);
-    });
-
-    document.getElementById("printInvBtn").addEventListener("click", () => window.print());
-
-    document.getElementById("downloadInvBtn").addEventListener("click", () => {
-      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice</title>
-        <style>body{font-family:Arial,sans-serif;padding:24px;text-transform:uppercase;}table{width:100%;border-collapse:collapse;}th,td{border-bottom:1px solid #cbd5e1;padding:8px;text-align:left;}.right{text-align:right;}.no-print,.watermark{display:none;}</style>
-        </head><body>${document.getElementById("invoiceSheet").outerHTML}</body></html>`;
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = (document.getElementById("invNo").value || "Invoice") + ".html";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    });
-
-    document.getElementById("newInvBtn").addEventListener("click", () => {
-      items = [];
-      document.getElementById("invNo").value = "INV-" + (1001 + data.invoices.length);
-      document.getElementById("invDate").value = today();
-      document.getElementById("invCustomer").value = "";
-      document.getElementById("invPhone").value = "";
-      document.getElementById("invDiscount").value = "0";
-      document.getElementById("invPaid").value = "0";
-      document.getElementById("invRemarks").value = "";
-      renderLines();
-    });
-
-    window.viewInvoice = (id) => {
-      const inv = data.invoices.find((x) => x.id === id);
-      if (!inv) return;
-      document.getElementById("invNo").value = inv.no;
-      document.getElementById("invDate").value = inv.date;
-      document.getElementById("invCustomer").value = inv.customer;
-      document.getElementById("invPhone").value = inv.phone;
-      document.getElementById("invDiscount").value = inv.discount;
-      document.getElementById("invPaid").value = inv.paid;
-      document.getElementById("invRemarks").value = inv.remarks || "";
-      items = inv.items.map((x) => ({ ...x }));
-      renderLines();
-    };
-
-    window.collectDue = (id) => {
-      const inv = data.invoices.find((x) => x.id === id);
-      if (!inv || inv.due <= 0) return;
-      const amt = Number(prompt(`Pending Due: ${inv.due}. Enter collection amount:`, inv.due));
-      if (!amt || amt <= 0) return;
-      inv.paid += Math.min(inv.due, amt);
-      inv.due = Math.max(0, inv.total - inv.paid);
-      persistData();
-    };
-
-    document.getElementById("saveStockBtn").addEventListener("click", () => {
-      const name = document.getElementById("stName").value.trim().toUpperCase();
-      const qty = Math.max(0, parseInt(document.getElementById("stQty").value || "0", 10));
-      const rate = Math.max(0, Number(document.getElementById("stPrice").value || 0));
-      if (!name) return;
-      data.stock.push({ id: Date.now().toString(36), name, qty, rate });
-      document.getElementById("stName").value = "";
-      persistData();
-    });
-
-    window.delStock = (id) => {
-      data.stock = data.stock.filter((x) => x.id !== id);
-      persistData();
-    };
-
-    document.getElementById("saveExpBtn").addEventListener("click", () => {
-      const category = document.getElementById("exCategory").value;
-      const title = document.getElementById("exTitle").value.trim().toUpperCase();
-      const amount = Math.max(0, Number(document.getElementById("exAmount").value || 0));
-      if (!title || amount <= 0) return;
-      data.expenses.unshift({ id: Date.now().toString(36), date: today(), category, title, amount });
-      document.getElementById("exTitle").value = "";
-      document.getElementById("exAmount").value = "0";
-      persistData();
-    });
-
-    window.delExp = (id) => {
-      data.expenses = data.expenses.filter((x) => x.id !== id);
-      persistData();
-    };
-
-    function renderAll() {
-      document.getElementById("clockBadge").textContent = "Date: " + today();
-      if (!document.getElementById("invDate").value) document.getElementById("invDate").value = today();
-
-      document.getElementById("productGrid").innerHTML = DEFAULT_PRODUCTS.map((p) => `
-        <div class="product-box">
-          <div>
-            <h3>${esc(p.name)}</h3>
-            <p>${esc(p.desc)}</p>
-          </div>
-          <div>
-            <div class="product-price">${fmt(p.price)}</div>
-            <button class="btn btn-primary" style="margin-top:8px;width:100%;" type="button" onclick="quickAddProduct('${esc(p.name)}', ${p.price})">Add to Invoice</button>
-          </div>
-        </div>
-      `).join("");
-
-      renderLines();
-
-      document.getElementById("savedInvBody").innerHTML = data.invoices.map((inv) => `
-        <tr>
-          <td>${esc(inv.no)}</td>
-          <td>${esc(inv.date)}</td>
-          <td>${esc(inv.customer)}</td>
-          <td class="right">${fmt(inv.total)}</td>
-          <td class="right">${fmt(inv.due)}</td>
-          <td><button class="btn btn-outline" type="button" onclick="viewInvoice('${inv.id}')">Open</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No saved invoices</td></tr>`;
-
-      document.getElementById("stockBody").innerHTML = data.stock.map((s) => `
-        <tr>
-          <td>${esc(s.name)}</td>
-          <td class="right">${s.qty}</td>
-          <td class="right">${fmt(s.rate)}</td>
-          <td class="right">${fmt(s.qty * s.rate)}</td>
-          <td><button class="btn btn-danger" type="button" onclick="delStock('${s.id}')">Delete</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">No stock items</td></tr>`;
-
-      const dues = data.invoices.filter((x) => x.due > 0);
-      document.getElementById("dueBody").innerHTML = dues.map((inv) => `
-        <tr>
-          <td>${esc(inv.no)}</td>
-          <td>${esc(inv.customer)}</td>
-          <td>${esc(inv.phone)}</td>
-          <td class="right">${fmt(inv.total)}</td>
-          <td class="right">${fmt(inv.due)}</td>
-          <td><button class="btn btn-success" type="button" onclick="collectDue('${inv.id}')">Collect</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No pending dues</td></tr>`;
-
-      document.getElementById("expenseBody").innerHTML = data.expenses.map((ex) => `
-        <tr>
-          <td>${esc(ex.date)}</td>
-          <td>${esc(ex.category)}</td>
-          <td>${esc(ex.title)}</td>
-          <td class="right">${fmt(ex.amount)}</td>
-          <td><button class="btn btn-danger" type="button" onclick="delExp('${ex.id}')">Delete</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">No entries</td></tr>`;
-
-      const sales = data.invoices.reduce((s, x) => s + x.total, 0);
-      const paid = data.invoices.reduce((s, x) => s + x.paid, 0);
-      const due = data.invoices.reduce((s, x) => s + x.due, 0);
-      const stockVal = data.stock.reduce((s, x) => s + x.qty * x.rate, 0);
-      const out = data.expenses.reduce((s, x) => s + x.amount, 0);
-      const cash = paid - out;
-
-      document.getElementById("balanceGrid").innerHTML = `
-        <div class="stat-card"><span>Total Sales</span><strong>${fmt(sales)}</strong></div>
-        <div class="stat-card"><span>Cash Collected</span><strong>${fmt(paid)}</strong></div>
-        <div class="stat-card"><span>Total Due</span><strong>${fmt(due)}</strong></div>
-        <div class="stat-card"><span>Stock Value</span><strong>${fmt(stockVal)}</strong></div>
-        <div class="stat-card"><span>Purchase & Expense</span><strong>${fmt(out)}</strong></div>
-        <div class="stat-card"><span>Net Balance</span><strong>${fmt(cash + due + stockVal)}</strong></div>
-      `;
-    }
-
-    showPortal(sessionStorage.getItem("aa_logged_in") === "1");
-  </script>
-</body>
-</html>
+    const PRODUCT_SVGS = {
+      "SPLIT AC": `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="18" width="64" height="24" rx="5" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5"/>
+        <line x1="16" y1="35" x2="64" y2="35" stroke="#0284c7" stroke-width="2"/>
+        <circle cx="62" cy="25" r="2.5" fill="#15803d"/>
+        <path d="M24 48c0 5-6 7-6 12" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+        <path d="M40 48c0 5-6 7-6 12" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+        <path d="M56 48c0 5-6 7-6 12" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      "OVEN": `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="20" width="60" height="40" rx="5" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5"/>
+        <rect x="16" y="26" width="32" height="28" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+        <circle cx="58" cy="32" r="3" fill="#0369a1"/>
+        <circle cx="58" cy="42
